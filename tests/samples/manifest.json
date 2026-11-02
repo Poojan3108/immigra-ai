@@ -1,0 +1,298 @@
+[
+  {
+    "id": "i20_opt",
+    "type": "I-20",
+    "page_count": 2,
+    "files": [
+      "i20_opt.pdf",
+      "i20_opt.png",
+      "i20_opt_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "I-20",
+      "status_or_class": "F-1",
+      "i20_school": "Sample State University",
+      "i20_program_level": "Master's",
+      "i20_major": "Computer Science",
+      "i20_program_start": "2025-08-20",
+      "i20_program_end": "2027-05-15",
+      "i20_opt_type": "Post-completion OPT",
+      "i20_opt_start": "2027-06-01",
+      "i20_opt_end": "2028-05-31",
+      "i20_travel_signature_date": "2027-02-10"
+    },
+    "first_page_expected": {
+      "document_type": "I-20",
+      "status_or_class": "F-1",
+      "i20_school": "Sample State University",
+      "i20_program_level": "Master's",
+      "i20_major": "Computer Science",
+      "i20_program_start": "2025-08-20",
+      "i20_program_end": "2027-05-15"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "01/01/1990",
+      "N0000000001",
+      "OFFICIAL, FAKE"
+    ]
+  },
+  {
+    "id": "ds2019",
+    "type": "DS-2019",
+    "page_count": 1,
+    "files": [
+      "ds2019.pdf",
+      "ds2019.png",
+      "ds2019_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "DS-2019",
+      "status_or_class": "J-1",
+      "ds2019_program_sponsor": "Sample Exchange Program",
+      "ds2019_category": "Research Scholar",
+      "ds2019_program_start": "2026-09-01",
+      "ds2019_program_end": "2028-08-31"
+    },
+    "first_page_expected": {
+      "document_type": "DS-2019",
+      "status_or_class": "J-1",
+      "ds2019_program_sponsor": "Sample Exchange Program",
+      "ds2019_category": "Research Scholar",
+      "ds2019_program_start": "2026-09-01",
+      "ds2019_program_end": "2028-08-31"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "N0000000002"
+    ]
+  },
+  {
+    "id": "ead",
+    "type": "EAD",
+    "page_count": 1,
+    "files": [
+      "ead.pdf",
+      "ead.png",
+      "ead_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "EAD",
+      "ead_category": "C03B",
+      "ead_valid_from": "2027-06-01",
+      "ead_expiry": "2028-05-31"
+    },
+    "first_page_expected": {
+      "document_type": "EAD",
+      "ead_category": "C03B",
+      "ead_valid_from": "2027-06-01",
+      "ead_expiry": "2028-05-31"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "01/01/1990",
+      "AAA0000000001",
+      "000-000-001"
+    ]
+  },
+  {
+    "id": "i797",
+    "type": "I-797",
+    "page_count": 1,
+    "files": [
+      "i797.pdf",
+      "i797.png",
+      "i797_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "I-797",
+      "i797_notice_type": "Approval Notice",
+      "i797_form_type": "I-129",
+      "i797_notice_date": "2026-03-15",
+      "i797_petitioner": "Sample Software Inc",
+      "i797_class": "H-1B",
+      "i797_valid_from": "2026-10-01",
+      "i797_valid_until": "2029-09-30"
+    },
+    "first_page_expected": {
+      "document_type": "I-797",
+      "i797_notice_type": "Approval Notice",
+      "i797_form_type": "I-129",
+      "i797_notice_date": "2026-03-15",
+      "i797_petitioner": "Sample Software Inc",
+      "i797_class": "H-1B",
+      "i797_valid_from": "2026-10-01",
+      "i797_valid_until": "2029-09-30"
+    },
+    "must_not_save": [
+      "EAC0000000001",
+      "TESTPERSON, SAMPLE"
+    ]
+  },
+  {
+    "id": "i94_duration_of_status",
+    "type": "I-94",
+    "page_count": 1,
+    "files": [
+      "i94_duration_of_status.pdf",
+      "i94_duration_of_status.png",
+      "i94_duration_of_status_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "I-94",
+      "i94_class": "F-1",
+      "i94_most_recent_entry": "2025-08-10",
+      "i94_admit_until": "D/S"
+    },
+    "first_page_expected": {
+      "document_type": "I-94",
+      "i94_class": "F-1",
+      "i94_most_recent_entry": "2025-08-10",
+      "i94_admit_until": "D/S"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "01/01/1990",
+      "00000000001",
+      "X0000001"
+    ]
+  },
+  {
+    "id": "i94_fixed_date",
+    "type": "I-94",
+    "page_count": 1,
+    "files": [
+      "i94_fixed_date.pdf",
+      "i94_fixed_date.png",
+      "i94_fixed_date_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "I-94",
+      "i94_class": "H-1B",
+      "i94_most_recent_entry": "2027-01-05",
+      "i94_admit_until": "2029-09-30"
+    },
+    "first_page_expected": {
+      "document_type": "I-94",
+      "i94_class": "H-1B",
+      "i94_most_recent_entry": "2027-01-05",
+      "i94_admit_until": "2029-09-30"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "00000000002"
+    ]
+  },
+  {
+    "id": "passport_day_first",
+    "type": "Passport",
+    "page_count": 1,
+    "files": [
+      "passport_day_first.pdf",
+      "passport_day_first.png",
+      "passport_day_first_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "Passport",
+      "passport_country": "Sampleland",
+      "passport_issue_date": "2021-02-04",
+      "passport_expiry": "2031-02-03"
+    },
+    "first_page_expected": {
+      "document_type": "Passport",
+      "passport_country": "Sampleland",
+      "passport_issue_date": "2021-02-04",
+      "passport_expiry": "2031-02-03"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "01/01/1990",
+      "X0000002"
+    ]
+  },
+  {
+    "id": "visa",
+    "type": "Visa",
+    "page_count": 1,
+    "files": [
+      "visa.pdf",
+      "visa.png",
+      "visa_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "Visa",
+      "visa_class": "F-1",
+      "visa_issuing_post": "Sample City",
+      "visa_entries": "M",
+      "visa_issue_date": "2025-06-12",
+      "visa_expiry": "2030-06-11"
+    },
+    "first_page_expected": {
+      "document_type": "Visa",
+      "visa_class": "F-1",
+      "visa_issuing_post": "Sample City",
+      "visa_entries": "M",
+      "visa_issue_date": "2025-06-12",
+      "visa_expiry": "2030-06-11"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "00000001",
+      "SEVIS N0000000003 SAMPLE STATE UNIV"
+    ]
+  },
+  {
+    "id": "green_card",
+    "type": "Green card",
+    "page_count": 1,
+    "files": [
+      "green_card.pdf",
+      "green_card.png",
+      "green_card_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "Green card",
+      "green_card_category": "E21",
+      "green_card_resident_since": "2024-07-01",
+      "green_card_expiry": "2034-06-30"
+    },
+    "first_page_expected": {
+      "document_type": "Green card",
+      "green_card_category": "E21",
+      "green_card_resident_since": "2024-07-01",
+      "green_card_expiry": "2034-06-30"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "01/01/1990",
+      "000-000-002",
+      "AAA0000000002"
+    ]
+  },
+  {
+    "id": "unknown_travel_document",
+    "type": "Refugee travel document",
+    "page_count": 1,
+    "files": [
+      "unknown_travel_document.pdf",
+      "unknown_travel_document.png",
+      "unknown_travel_document_scan.pdf"
+    ],
+    "expected": {
+      "document_type": "Refugee travel document",
+      "status_or_class": "Refugee",
+      "issue_date": "2026-05-01",
+      "valid_until": "2027-04-30"
+    },
+    "first_page_expected": {
+      "document_type": "Refugee travel document",
+      "status_or_class": "Refugee",
+      "issue_date": "2026-05-01",
+      "valid_until": "2027-04-30"
+    },
+    "must_not_save": [
+      "TESTPERSON, SAMPLE",
+      "X0000003"
+    ]
+  }
+]

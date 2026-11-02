@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Immigration documents must never be committed
+uploads/
+*.pdf
+*.jpg
+*.jpeg
+*.png
+*.heic
+# Fake documents made by scripts/make_samples.py are the only exception
+!tests/samples/*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Hosting
+.vercel/

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Upload a document · Visa Assistant{% endblock %}
+{% block content %}
+<h1>Upload a document</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if accepted %}
+<p role="status">
+  Your file passed its checks ({{ page_count }} page{{ "s" if page_count != 1 }}), but we couldn't tell what type of document it is.
+  Please choose the type below and upload it again. The file was discarded and nothing was saved.
+</p>
+{% endif %}
+<p>PDF, JPG or PNG, up to 4 MB. Your file isn't kept: we only save the details you confirm.</p>
+<form id="upload-form" method="post" action="/documents/upload" enctype="multipart/form-data">
+  <label for="document_type">Document type</label>
+  <select id="document_type" name="document_type">
+    <option value="">Detect automatically</option>
+    {% for option in document_types %}
+    <option value="{{ option }}">{{ option }}</option>
+    {% endfor %}
+  </select>
+  <label for="document">Document</label>
+  <input id="document" name="document" type="file" accept="application/pdf,image/jpeg,image/png" required>
+  <button type="submit">Upload</button>
+</form>
+<p id="upload-status" role="status"></p>
+<p><a href="/account">Back to your account</a></p>
+<script>
+  // Vercel limits uploads, so large photos are shrunk in the browser before sending.
+  const MAX_BYTES = {{ max_file_bytes }};
+  const input = document.getElementById("document");
+  const status = document.getElementById("upload-status");
+
+  function toJpeg(canvas, quality) {
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+  }
+
+  async function shrink(file) {
+    const bitmap = await createImageBitmap(file);
+    for (const [maxSide, quality] of [[2400, 0.85], [2000, 0.75], [1600, 0.7]]) {
+      const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await toJpeg(canvas, quality);
+      if (blob && blob.size <= MAX_BYTES) {
+        return new File([blob], "document.jpg", { type: "image/jpeg" });
+      }
+    }
+    return null;
+  }
+
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    status.textContent = "";
+    if (!file || file.size <= MAX_BYTES || !file.type.startsWith("image/")) return;
+    status.textContent = "Making your photo smaller…";
+    try {
+      const smaller = await shrink(file);
+      if (!smaller) throw new Error("still too large");
+      const transfer = new DataTransfer();
+      transfer.items.add(smaller);
+      input.files = transfer.files;
+      status.textContent = "Your photo is ready to upload.";
+    } catch {
+      status.textContent = "We couldn't shrink that photo. Please upload a smaller copy.";
+    }
+  });
+</script>
+{% endblock %}

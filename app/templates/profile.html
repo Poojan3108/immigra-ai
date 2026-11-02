@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Your profile · Visa Assistant{% endblock %}
+{% block content %}
+<h1>Your profile</h1>
+{% if saved %}<p role="status">Your details have been saved.</p>{% endif %}
+{% if fields %}
+<dl>
+  {% for field in fields %}
+  <dt><strong>{{ field.label }}</strong>{% if field.source %} (from {{ field.source }}){% endif %}</dt>
+  <dd>{{ field.value }}{% if field.differs %}<p class="current">Your documents show different values for this. Check which one is current.</p>{% endif %}</dd>
+  {% endfor %}
+</dl>
+{% else %}
+<p>You haven't saved any details yet.</p>
+{% endif %}
+<p><a href="/documents/upload">Upload a document</a></p>
+<p><a href="/account">Back to your account</a></p>
+{% endblock %}

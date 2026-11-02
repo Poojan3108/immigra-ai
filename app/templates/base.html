@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>{% block title %}Visa Assistant{% endblock %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 26rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2933; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: 0.6rem; margin-top: 0.25rem; font-size: 1rem; }
+    button { margin-top: 1.25rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
+    .error { background: #fdecea; color: #8a1c12; padding: 0.75rem; border-radius: 0.25rem; }
+    .current { margin: 0.25rem 0 0; font-size: 0.875rem; color: #8a1c12; }
+    .legal-notice { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #cbd2d9; font-size: 0.875rem; color: #52606d; }
+  </style>
+</head>
+<body>
+  {% block content %}{% endblock %}
+  <footer class="legal-notice">
+    Visa Assistant gives general information, not legal advice. For status violations, RFEs, denials or any contact with law enforcement, talk to your DSO or an immigration attorney.
+  </footer>
+</body>
+</html>
