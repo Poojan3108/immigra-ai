@@ -9,7 +9,7 @@
 ## Current state
 
 - **Last updated:** 2026-11-01
-- **Current stage:** Stage 0, Foundation. The app runs locally with sign-up, login and logout, and the profile tables are live in Supabase with row-level security. Nothing is committed or deployed.
+- **Current stage:** Stage 0, Foundation. The app runs locally with sign-up, login and logout, and the profile tables are live in Supabase with row-level security. Work is on `main` in the private GitHub repository `Poojan3108/immigra-ai`, and nothing is deployed.
 - **Next step:** Profile view and edit (P1.9). Vercel setup (rest of F0.2) can follow when a deployed version is needed.
 - **Logging rule:** log event names and error types, never user values. `app/logging_config.py` is only a safety net.
 - **Blockers:** None. Keys are in the local `.env` and tested, and must never go in chat or the repo.
