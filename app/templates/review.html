@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Review your details · Visa Assistant{% endblock %}
 {% block content %}
-<h1>Review your details</h1>
+<h1>{% if editing %}Edit your {{ document_type }} details{% else %}Review your details{% endif %}</h1>
 {% if errors %}
 <div class="error" role="alert">
   <p>Nothing was saved. Please fix these and save again:</p>
@@ -15,13 +15,16 @@
   If that's wrong, <a href="/documents/upload">upload it again</a> and choose the right type.
 </p>
 {% endif %}
-{% if read_failed %}
+{% if editing %}
+<p>Change any value to match your document. Clearing a box removes that detail from your profile.</p>
+{% elif read_failed %}
 <p class="error" role="alert">We couldn't read your document right now, possibly because of high demand. You can try again later, or type the details in below.</p>
 {% else %}
 <p>We read these from your document, and we can make mistakes. Check each one against your document. Blank fields weren't found, and won't be saved unless you fill them in.</p>
 {% endif %}
 <form method="post" action="/documents/confirm">
   <input type="hidden" name="document_type" value="{{ document_type }}">
+  {% if editing %}<input type="hidden" name="editing" value="1">{% endif %}
   {% for field in fields %}
   <label for="field_{{ field.key }}">{{ field.label }}</label>
   <input id="field_{{ field.key }}" name="field_{{ field.key }}" type="{{ field.input_type }}" value="{{ field.value or '' }}">
@@ -29,5 +32,5 @@
   {% endfor %}
   <button type="submit">Confirm and save</button>
 </form>
-<p><a href="/documents/upload">Cancel and don't save anything</a></p>
+<p><a href="{{ '/profile' if editing else '/documents/upload' }}">Cancel and don't save anything</a></p>
 {% endblock %}

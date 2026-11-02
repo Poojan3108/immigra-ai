@@ -198,6 +198,70 @@ def real_users():
         httpx.delete(f"{url}/{user_id}", headers=headers, timeout=20)
 
 
+def test_edit_page_shows_saved_values_and_requires_login(client, monkeypatch):
+    monkeypatch.setattr(profile, "current_fields", lambda user_id, document_type: {"passport_expiry": "2031-02-03"})
+
+    page = client.get("/profile/edit", params={"document_type": "Passport"}).text
+
+    assert "Edit your Passport details" in page
+    assert 'value="2031-02-03"' in page
+    assert 'name="editing" value="1"' in page
+    anonymous = TestClient(app, follow_redirects=False).get("/profile/edit", params={"document_type": "Passport"})
+    assert anonymous.headers["location"] == "/login"
+
+
+def test_edit_page_ignores_made_up_document_types(client):
+    response = client.get("/profile/edit", params={"document_type": "Made up"})
+
+    assert response.headers["location"] == "/profile"
+
+
+def test_clearing_a_box_removes_it_only_when_editing(client, monkeypatch, saved):
+    monkeypatch.setattr(
+        profile,
+        "current_fields",
+        lambda user_id, document_type: {"passport_expiry": "2031-02-03", "passport_country": "Sampleland"},
+    )
+    data = {"document_type": "Passport", "field_passport_expiry": "2032-01-01", "field_passport_country": ""}
+
+    client.post(CONFIRM, data=data)
+    client.post(CONFIRM, data={**data, "editing": "1"})
+
+    assert saved[0] == ("user-1", "Passport", {"passport_expiry": "2032-01-01"})
+    assert saved[1] == ("user-1", "Passport", {"passport_expiry": "2032-01-01"}, ("passport_country",))
+
+
+def test_edits_get_the_same_checks_as_uploads(client, saved):
+    data = {"document_type": "Passport", "editing": "1", "field_passport_country": "N0012345678"}
+
+    response = client.post(CONFIRM, data=data)
+
+    assert response.status_code == 400
+    assert "Edit your Passport details" in response.text
+    assert saved == []
+
+
+@pytest.mark.integration
+def test_editing_changes_and_clears_only_that_users_document(real_users):
+    (owner, other), (owner_id, other_id) = real_users
+    saved_passport = {"document_type": "Passport", "field_passport_expiry": "2031-02-03", "field_passport_country": "Sampleland"}
+    owner.post(CONFIRM, data=saved_passport)
+    owner.post(CONFIRM, data={"document_type": "Visa", "field_visa_expiry": "2030-06-11"})
+    other.post(CONFIRM, data=saved_passport)
+
+    edited = {"document_type": "Passport", "editing": "1", "field_passport_expiry": "2032-01-01", "field_passport_country": ""}
+    assert owner.post(CONFIRM, data=edited).status_code == 303
+
+    assert profile.current_fields(owner_id, "Passport") == {"passport_expiry": "2032-01-01"}
+    assert profile.current_fields(owner_id, "Visa") == {"visa_expiry": "2030-06-11"}
+    assert profile.current_fields(other_id, "Passport") == {"passport_expiry": "2031-02-03", "passport_country": "Sampleland"}
+    assert "2032-01-01" not in other.get("/profile/edit", params={"document_type": "Passport"}).text
+
+    clear_all = {"document_type": "Passport", "editing": "1", "field_passport_expiry": "", "field_passport_country": ""}
+    assert owner.post(CONFIRM, data=clear_all).status_code == 303
+    assert profile.current_fields(owner_id, "Passport") == {}
+
+
 @pytest.mark.integration
 def test_one_document_type_never_overwrites_another(real_users):
     (owner, _), (owner_id, _) = real_users

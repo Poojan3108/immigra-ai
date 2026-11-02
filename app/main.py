@@ -272,14 +272,31 @@ async def confirm_document(request: Request, user: CurrentUser) -> Response:
             errors.append(f"{field_label(key)}: enter a valid value. ID numbers can't be saved here.")
         else:
             confirmed[key] = cleaned
-    if not confirmed and not errors:
+    editing = form.get("editing") == "1"
+    current = await run_in_threadpool(profile.current_fields, user.id, document_type)
+    # A blank box only removes a value when editing. On a new upload, it just means not found.
+    cleared = tuple(key for key in current if editing and key in submitted and not submitted[key])
+    if not confirmed and not cleared and not errors:
         errors.append("Please fill in at least one field, or cancel.")
     if errors:
-        current = await run_in_threadpool(profile.current_fields, user.id, document_type)
-        return review_page(request, document_type, submitted, current, status_code=400, errors=errors)
+        return review_page(
+            request, document_type, submitted, {} if editing else current,
+            status_code=400, errors=errors, editing=editing,
+        )
 
-    await run_in_threadpool(profile.save_confirmed, user.id, document_type, confirmed)
+    if cleared:
+        await run_in_threadpool(profile.save_confirmed, user.id, document_type, confirmed, cleared)
+    else:
+        await run_in_threadpool(profile.save_confirmed, user.id, document_type, confirmed)
     return RedirectResponse("/profile?saved=1", status_code=303)
+
+
+@app.get("/profile/edit")
+def edit_profile(request: Request, user: CurrentUser, document_type: str = "") -> Response:
+    if document_type not in document_reader.DOCUMENT_TYPES:
+        return RedirectResponse("/profile", status_code=303)
+    values = profile.current_fields(user.id, document_type)
+    return review_page(request, document_type, values, {}, editing=True)
 
 
 @app.get("/profile")
@@ -296,7 +313,8 @@ def view_profile(request: Request, user: CurrentUser, saved: bool = False) -> Re
         }
         for key, value, source in rows
     ]
-    return templates.TemplateResponse(request, "profile.html", {"fields": fields, "saved": saved})
+    sources = sorted({source for _, _, source in rows if source in document_reader.DOCUMENT_TYPES})
+    return templates.TemplateResponse(request, "profile.html", {"fields": fields, "sources": sources, "saved": saved})
 
 
 @app.post("/logout")

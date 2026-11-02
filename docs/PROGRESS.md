@@ -10,7 +10,7 @@
 
 - **Last updated:** 2026-11-01
 - **Current stage:** Stage 0, Foundation. The app runs locally with sign-up, login and logout, and the profile tables are live in Supabase with row-level security. Work is on `main` in the private GitHub repository `Poojan3108/immigra-ai`, and nothing is deployed.
-- **Next step:** Profile view and edit (P1.9). Vercel setup (rest of F0.2) can follow when a deployed version is needed.
+- **Next step:** Plan the real-form accuracy test (P1.10), then the official source library (Q1.1). Vercel setup (rest of F0.2) can follow when a deployed version is needed.
 - **Logging rule:** log event names and error types, never user values. `app/logging_config.py` is only a safety net.
 - **Blockers:** None. Keys are in the local `.env` and tested, and must never go in chat or the repo.
 - **Data access rule:** serve user data only through `user_transaction` in `app/db.py`. `DATABASE_URL` logs in as an admin that bypasses row-level security.
@@ -78,6 +78,7 @@ Add a row when a task starts. Tasks not listed here haven't started.
 | Task ID | Status | Date | Notes |
 |---|---|---|---|
 | F0.1 | Done | 2026-11-01 | All Stage 0 decisions recorded |
+| P1.9 | Done | 2026-11-02 | `/profile/edit` lets users correct or clear saved details per document, with the same server checks as uploads. A later upload still updates the profile only after review |
 | P1.8 | Done | 2026-11-02 | Migration 002 keeps fields per document type, so one type can't overwrite another. Replacing a value from the same type is shown before saving, and the profile flags documents that disagree. Two different "Other immigration document" uploads still share one slot, with a warning shown first; several I-20s keep only the latest confirmed |
 | P1.7 | Done | 2026-11-02 | Files stay in memory, so there is nothing to delete. `tests/test_raw_file_deletion.py` runs a real local server with its temp folder watched, and confirms nothing is written on a successful read, failed read, rejected file or abandoned upload. Doesn't cover copies inside Python's memory until cleared, Vercel's platform, or Groq, which relies on ZDR |
 | P1.6 | Done | 2026-11-01 | Upload goes to `review.html`, and `/documents/confirm` rechecks every value against the approved list before saving through row-level security. Differences from the profile are shown before saving, which covers part of P1.8. If Groq fails, the user can type details in. Tested in a real browser and against real Supabase. The user's status (`user_statuses`) isn't set from documents yet. Automatic detection plus reading uses two Groq calls per document |
@@ -153,7 +154,8 @@ Newest first. Keep each entry to what changed and what comes next.
 ### 2026-11-02
 - **Done:** Finished the P1.5 measurement on all 30 fake files. Added raw file checks (P1.7). 144 unit tests pass.
 - **Also done:** Merged several documents into one profile (P1.8).
-- **Next:** P1.9, profile view and edit.
+- **Also done:** Connected the private GitHub repository. Built profile editing (P1.9).
+- **Next:** P1.10, the real-form accuracy test.
 
 ### 2026-10-31
 - **Done:** Received the project brief. Created the three breakdown files and this progress file.

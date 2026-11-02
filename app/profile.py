@@ -34,15 +34,18 @@ def _as_date(value: str) -> date | None:
         return None
 
 
-def save_confirmed(user_id: str, document_type: str, values: dict[str, str]) -> None:
-    """Replaces any current value for these fields. The review screen has shown the user both."""
+def save_confirmed(user_id: str, document_type: str, values: dict[str, str], cleared: tuple[str, ...] = ()) -> None:
+    """Replaces any current value for these fields, and removes cleared ones.
+
+    The review screen has shown the user what changes.
+    """
     confirmed_at = datetime.now(UTC)
     group = uuid.uuid4()
     with user_transaction(user_id) as connection:
         connection.execute(
             "delete from public.profile_fields "
             "where is_current and field_key = any(%s) and source_document_type = %s",
-            (list(values), document_type),
+            ([*values, *cleared], document_type),
         )
         for key, value in values.items():
             as_date = _as_date(value)

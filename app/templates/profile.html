@@ -13,6 +13,9 @@
 {% else %}
 <p>You haven't saved any details yet.</p>
 {% endif %}
+{% for source in sources %}
+<p><a href="/profile/edit?document_type={{ source | urlencode }}">Edit {{ source }} details</a></p>
+{% endfor %}
 <p><a href="/documents/upload">Upload a document</a></p>
 <p><a href="/account">Back to your account</a></p>
 {% endblock %}
