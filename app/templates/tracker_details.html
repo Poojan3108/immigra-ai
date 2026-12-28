@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Details for your deadlines · Visa Assistant{% endblock %}
+{% block content %}
+<h1>Details for your deadlines</h1>
+<p>Some deadlines depend on facts that aren't on your documents. Add the ones that apply to you. We save only these dates and choices, never employer names.</p>
+{% if saved %}<p role="status">Saved. <a href="/tracker">See your deadlines</a></p>{% endif %}
+{% if errors %}
+<div class="error" role="alert">
+  <p>Nothing was saved. Please fix these and try again:</p>
+  <ul>{% for message in errors %}<li>{{ message }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<h2>Jobs during OPT</h2>
+<p>For counting unemployment days on OPT. Add each job that counts as OPT employment. Leave the end date blank for a job you still have.</p>
+{% if jobs %}
+<ul>
+  {% for id, start, end in jobs %}
+  <li>{{ readable(start) }} to {{ readable(end) if end else "now" }}
+    <form method="post" action="/tracker/jobs/delete" class="inline">
+      <input type="hidden" name="id" value="{{ id }}">
+      <button type="submit">Remove</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+<form method="post" action="/tracker/jobs">
+  <label for="start_date">Start date</label>
+  <input id="start_date" name="start_date" type="date" required>
+  <label for="end_date">End date (blank if you still work there)</label>
+  <input id="end_date" name="end_date" type="date">
+  <button type="submit">Add job</button>
+</form>
+
+<h2>Other details</h2>
+<form method="post" action="/tracker/details">
+  <label class="checkbox"><input type="checkbox" name="entered_no_jobs" value="yes"{% if entered.entered_no_jobs == "yes" %} checked{% endif %}> {{ labels.entered_no_jobs }}</label>
+
+  <label for="entered_opt_first_start">{{ labels.entered_opt_first_start }}</label>
+  <input id="entered_opt_first_start" name="entered_opt_first_start" type="date" value="{{ entered.entered_opt_first_start or '' }}">
+  <p class="hint">Needed if you're on the STEM extension, because the 150-day limit counts from your first OPT. Otherwise we use your EAD's start date.</p>
+
+  <label for="entered_cap_fiscal_year">{{ labels.entered_cap_fiscal_year }}</label>
+  <input id="entered_cap_fiscal_year" name="entered_cap_fiscal_year" inputmode="numeric" maxlength="4" placeholder="For example, 2027" value="{{ entered.entered_cap_fiscal_year or '' }}">
+  <p class="hint">Only if an employer filed a cap-subject H-1B petition for you. Leave blank otherwise.</p>
+  <label for="entered_cap_status">{{ labels.entered_cap_status }}</label>
+  <select id="entered_cap_status" name="entered_cap_status">
+    <option value="">Choose</option>
+    {% for value, text in cap_statuses.items() %}
+    <option value="{{ value }}"{% if entered.entered_cap_status == value %} selected{% endif %}>{{ text }}</option>
+    {% endfor %}
+  </select>
+
+  <label for="entered_last_work_day">{{ labels.entered_last_work_day }}</label>
+  <input id="entered_last_work_day" name="entered_last_work_day" type="date" value="{{ entered.entered_last_work_day or '' }}">
+  <p class="hint">Only if a job that your H-1B, L-1, O-1, TN or E status is based on has ended.</p>
+
+  <button type="submit">Save details</button>
+</form>
+<p><a href="/tracker">Back to your deadlines</a></p>
+{% endblock %}

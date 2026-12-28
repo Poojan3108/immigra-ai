@@ -54,3 +54,42 @@ def save_confirmed(user_id: str, document_type: str, values: dict[str, str], cle
                 "source_document_type, source_document_group, confirmed_at) values (%s, %s, %s, %s, %s, %s, %s)",
                 (user_id, key, None if as_date else value, as_date, document_type, group, confirmed_at),
             )
+
+
+def job_periods(user_id: str) -> list[tuple[str, date, date | None]]:
+    """The person's job dates as (id, start, end), with end None for a current job."""
+    with user_transaction(user_id) as connection:
+        return [
+            (str(row_id), start, end)
+            for row_id, start, end in connection.execute(
+                "select id, start_date, end_date from public.job_periods order by start_date, end_date nulls last"
+            ).fetchall()
+        ]
+
+
+def add_job_period(user_id: str, start: date, end: date | None) -> None:
+    with user_transaction(user_id) as connection:
+        connection.execute(
+            "insert into public.job_periods (user_id, start_date, end_date) values (%s, %s, %s)", (user_id, start, end)
+        )
+
+
+def delete_job_period(user_id: str, period_id: str) -> None:
+    with user_transaction(user_id) as connection:
+        connection.execute("delete from public.job_periods where id = %s", (period_id,))
+
+
+def reminders_enabled(user_id: str) -> bool:
+    with user_transaction(user_id) as connection:
+        row = connection.execute("select enabled from public.reminder_settings").fetchone()
+    return bool(row and row[0])
+
+
+def set_reminders(user_id: str, enabled: bool, time_zone: str) -> None:
+    with user_transaction(user_id) as connection:
+        connection.execute(
+            "insert into public.reminder_settings (user_id, enabled, time_zone, updated_at) values (%s, %s, %s, now()) "
+            "on conflict (user_id) do update set enabled = excluded.enabled, time_zone = excluded.time_zone, "
+            "updated_at = excluded.updated_at",
+            (user_id, enabled, time_zone),
+        )

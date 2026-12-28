@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Check a rumor · Visa Assistant{% endblock %}
+{% block content %}
+<h1>Check a rumor</h1>
+{% if result %}
+{% if result.unavailable %}
+<p class="error" role="alert">We couldn't check this right now because we've reached our current limit. Please try again in a few minutes. Nothing about what you pasted caused this.</p>
+{% elif result.nothing_found %}
+<p role="status"><strong>No claims found.</strong> We couldn't find a claim about a rule, fee, deadline or policy in what you pasted, so there's nothing to check.</p>
+{% else %}
+<p>We found {{ result.claims | length }} claim{{ "s" if result.claims | length != 1 }} and checked each one separately against official sources.{% if result.tracker_updated %} Rule stages as of {{ result.tracker_updated.date() }}.{% endif %}</p>
+{% if result.too_many_claims %}<p class="current">The message had more claims than we check at once, so only the first {{ result.claims | length }} are shown. Paste the rest separately to check them.</p>{% endif %}
+{% for claim in result.claims %}
+<section class="claim">
+  <h2>{{ loop.index }}. {{ claim.label }}</h2>
+  <p><strong>The claim:</strong> {{ claim.text }}</p>
+  {% if claim.original != claim.text %}<p><small>In your text: "{{ claim.original }}"</small></p>{% endif %}
+  <p>
+  {% if claim.reason == "not_a_rule" %}This isn't a claim about a rule, fee, deadline or policy, so it can't be checked against official rules. It may be an opinion, a prediction or a report of events.
+  {% elif claim.reason == "false" %}<strong>Official sources say otherwise.</strong> The law in effect says something different, quoted below, and we found no proposed, announced or blocked rule that would make the claim true.
+  {% elif claim.reason == "withdrawn" %}This was proposed, but the proposal has since been withdrawn.
+  {% elif claim.reason == "unclear" %}We found an official rule on this, but we can't tell what stage it's at right now. See the note below.
+  {% elif claim.reason == "unverifiable" %}<strong>We couldn't verify this.</strong> We found no official text that confirms or contradicts it. That doesn't make it true or false: it may have been announced on an agency website we can't check, or it may be made up. Wait for an official source before acting on it.
+  {% elif claim.verdict == "confirmed" %}Official text supports this, and it's in effect now.
+  {% elif claim.verdict == "final_not_effective" %}A final rule says this, but it hasn't taken effect yet.
+  {% elif claim.verdict == "proposed" %}This has only been proposed. It isn't law and may change or never happen.
+  {% elif claim.verdict == "blocked" %}An official rule says this, but a court order currently stops all or part of it. The scope is below.
+  {% elif claim.verdict == "announced" %}This has been officially announced, but the rule text that would put it in place hasn't been published.{% endif %}
+  </p>
+  {% if claim.evidence %}
+  <ul>
+    {% for evidence in claim.evidence %}
+    <li>{% if evidence.relation == "supports" %}Supports{% else %}Says otherwise{% endif %}: "{{ evidence.quote }}"
+      <br><small><a href="{{ evidence.url }}" rel="noopener noreferrer">{{ evidence.citation }}</a>, {{ evidence.title.rstrip('.') }}. {{ evidence.stage_note }}{% if evidence.as_of %} Source as of {{ evidence.as_of }}.{% endif %}</small></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if claim.reason != "not_a_rule" %}
+  <p class="current"><small>
+  {% if claim.names_your_status %}This names your status ({{ claim.names_your_status | join(", ") }}).
+  {% elif result.your_statuses %}This doesn't name your status ({{ result.your_statuses | join(", ") }}), but it may still apply to you.
+  {% else %}Add documents to <a href="/profile">your profile</a> to see whether claims name your status.{% endif %}
+  </small></p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endif %}
+{% if result.other_links %}<p class="current">We don't open links. For a news article or post, paste its text here to check it. Links to the Federal Register or eCFR are matched to our official sources.</p>{% endif %}
+{% if result.referral %}
+<p class="error" role="alert">
+  If this is about your own case, please talk to
+  {% if result.referral == "dso_and_attorney" %}your DSO (school official) and {% endif %}an immigration attorney or an
+  <a href="https://www.justice.gov/eoir/recognition-and-accreditation-program">accredited representative</a>.
+  Free legal help: <a href="https://www.justice.gov/eoir/list-pro-bono-legal-service-providers">pro bono providers</a>.
+</p>
+{% endif %}
+{% endif %}
+<form method="post" action="/rumors">
+  <label for="text">Paste a headline, post or forwarded message</label>
+  <textarea id="text" name="text" rows="8" maxlength="{{ max_characters }}" required style="width:100%;box-sizing:border-box;font-size:1rem;padding:0.6rem;margin-top:0.25rem"></textarea>
+  <button type="submit">Check</button>
+</form>
+<p>Each claim is checked against official US government sources. What you paste isn't saved.</p>
+<p><a href="/account">Back to your account</a></p>
+{% endblock %}

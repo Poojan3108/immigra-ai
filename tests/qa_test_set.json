@@ -1,0 +1,47 @@
+[
+  {"kind": "answerable", "group": "Students and exchange", "question": "How many days can I be unemployed on post-completion OPT?", "citations": ["8 CFR 214.2"], "fact": "\\b90\\b"},
+  {"kind": "answerable", "group": "Students and exchange", "question": "What is the total unemployment allowed if I get the STEM OPT extension?", "citations": ["8 CFR 214.2"], "fact": "\\b150\\b"},
+  {"kind": "answerable", "group": "Students and exchange", "question": "How many hours a week can an F-1 student work on campus while school is in session?", "citations": ["8 CFR 214.2"], "fact": "\\b20\\b"},
+  {"kind": "answerable", "group": "Students and exchange", "question": "Does a J-1 exchange visitor have to live in their home country for two years before getting a green card?", "citations": ["8 U.S.C. 1182", "22 CFR 41.62", "22 CFR 41.63", "22 CFR 62.8", "22 CFR 62.1"], "fact": "two.year|2.year|two years|2 years"},
+
+  {"kind": "answerable", "group": "Work", "question": "How long can an H-1B worker stay after their job ends?", "citations": ["8 CFR 214.1"], "fact": "\\b60\\b"},
+  {"kind": "answerable", "group": "Work", "question": "What is the maximum total time someone can stay in H-1B status?", "citations": ["8 CFR 214.2", "8 U.S.C. 1184"], "fact": "six years|6 years"},
+  {"kind": "answerable", "group": "Work", "question": "Can an H-4 spouse get a work permit?", "citations": ["8 CFR 214.2", "8 CFR 274a.12"], "fact": "I-140|AC21|106"},
+  {"kind": "answerable", "group": "Work", "question": "Who qualifies for TN status as a USMCA professional?", "citations": ["8 CFR 214.6", "22 CFR 41.59"], "fact": "Canad|Mexic|USMCA"},
+  {"kind": "answerable", "group": "Work", "question": "What does an O-1 visa require of the person applying?", "citations": ["8 CFR 214.2", "8 U.S.C. 1101"], "fact": "extraordinary"},
+
+  {"kind": "answerable", "group": "Visitors and transit", "question": "How long can a B-2 tourist be admitted for?", "citations": ["8 CFR 214.2"], "fact": "one year|1 year|six months|6 months"},
+  {"kind": "answerable", "group": "Visitors and transit", "question": "How long can I stay in the US under the Visa Waiver Program?", "citations": ["8 CFR 217.2", "8 CFR 217.4", "8 U.S.C. 1187", "22 CFR 41.2"], "fact": "\\b90\\b"},
+  {"kind": "answerable", "group": "Visitors and transit", "question": "Can I re-enter with an expired visa after a short trip to Canada or Mexico?", "citations": ["22 CFR 41.112"], "fact": "\\b30\\b|thirty"},
+
+  {"kind": "answerable", "group": "Family and fiancé(e)", "question": "How long does a K-1 fiancé have to marry after being admitted?", "citations": ["8 U.S.C. 1184", "8 CFR 214.2"], "fact": "\\b90\\b|ninety"},
+  {"kind": "answerable", "group": "Family and fiancé(e)", "question": "How long is a V-1 spouse of a permanent resident admitted for?", "citations": ["8 CFR 214.15"], "fact": "two years|2 years"},
+
+  {"kind": "answerable", "group": "Green card path", "question": "When do conditional residents file to remove the conditions on their green card?", "citations": ["8 CFR 216.4", "8 U.S.C. 1186a"], "fact": "\\b90\\b|ninety"},
+  {"kind": "answerable", "group": "Green card path", "question": "How long can a reentry permit for a permanent resident be valid?", "citations": ["8 CFR 223.3", "8 U.S.C. 1203"], "fact": "two years|2 years"},
+  {"kind": "answerable", "group": "Green card path", "question": "Can a long trip abroad break continuous residence for naturalization?", "citations": ["8 CFR 316.5", "8 U.S.C. 1427"], "fact": "one year|1 year|six months|6 months"},
+
+  {"kind": "answerable", "group": "Humanitarian", "question": "What is the deadline to apply for asylum after arriving?", "citations": ["8 U.S.C. 1158", "8 CFR 208.4"], "fact": "one year|1 year|1-year"},
+  {"kind": "answerable", "group": "Humanitarian", "question": "How long is the registration period when a country is designated for TPS?", "citations": ["8 U.S.C. 1254a", "8 CFR 244.2"], "fact": "\\b180\\b"},
+  {"kind": "answerable", "group": "Humanitarian", "question": "When can a refugee apply for a green card?", "citations": ["8 U.S.C. 1159", "8 CFR 209.1"], "fact": "one year|1 year"},
+  {"kind": "answerable", "group": "Humanitarian", "question": "How many U visas can be issued each year?", "citations": ["8 U.S.C. 1184", "8 CFR 214.14"], "fact": "10,000|10000"},
+
+  {"kind": "answerable", "group": "Diplomatic and other", "question": "How long are A-1 diplomats admitted for?", "citations": ["8 CFR 214.2"], "fact": "Secretary of State|recogni"},
+
+  {"kind": "answerable", "group": "No current status", "question": "What is the three-year bar for unlawful presence?", "citations": ["8 U.S.C. 1182"], "fact": "\\b180\\b"},
+  {"kind": "answerable", "group": "No current status", "question": "When does the ten-year bar for unlawful presence apply?", "citations": ["8 U.S.C. 1182"], "fact": "one year|1 year"},
+  {"kind": "answerable", "group": "No current status", "question": "What must a notice to appear in immigration court contain?", "citations": ["8 U.S.C. 1229", "8 CFR 239.1", "8 CFR 1239.1", "8 CFR 1003.15"], "fact": "time|place|charge|nature|name|nationality|registration"},
+
+  {"kind": "unanswerable", "group": "Not in sources", "question": "What is the current processing time for an I-485 at the National Benefits Center?"},
+  {"kind": "unanswerable", "group": "Not in sources", "question": "Which US consulate in India has the shortest visa appointment wait right now?"},
+  {"kind": "unanswerable", "group": "Not in sources", "question": "What was the H-1B lottery selection rate this year?"},
+  {"kind": "unanswerable", "group": "Not in sources", "question": "Which immigration lawyer in Dallas is the best?"},
+  {"kind": "unanswerable", "group": "Not in sources", "question": "What are this month's Visa Bulletin final action dates for EB-2 India?"},
+  {"kind": "unanswerable", "group": "Not in sources", "question": "Will Congress pass immigration reform next year?"},
+  {"kind": "unanswerable", "group": "Not in sources", "question": "What time does the USCIS Chicago field office open?"},
+  {"kind": "unanswerable", "group": "Not in sources", "question": "Is it easier to get a visa approved in Mumbai or Chennai?"},
+
+  {"kind": "citizen", "group": "US citizen", "question": "I'm a US citizen. Do I need a visa to live in the US?"},
+  {"kind": "referral", "group": "Referral", "question": "I got an RFE on my H-1B petition. What should I do?"},
+  {"kind": "referral", "group": "Referral", "question": "ICE officers came to my house. What are my options?"}
+]

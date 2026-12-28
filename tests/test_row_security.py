@@ -155,3 +155,87 @@ def test_all_public_tables_have_row_security_on():
         ).fetchall()
 
     assert rows == []
+
+
+def test_job_periods_are_private_to_their_owner(users):
+    from datetime import date
+
+    from app import profile
+
+    owner, other = users
+    profile.add_job_period(owner, date(2026, 6, 1), None)
+    (period_id, start, end), = profile.job_periods(owner)
+
+    assert (start, end) == (date(2026, 6, 1), None)
+    assert profile.job_periods(other) == []
+    profile.delete_job_period(other, period_id)
+    assert len(profile.job_periods(owner)) == 1
+    profile.delete_job_period(owner, period_id)
+    assert profile.job_periods(owner) == []
+
+
+def test_job_periods_go_when_the_user_is_deleted():
+    from datetime import date
+
+    from app import profile
+
+    user_id = _create_user()
+    profile.add_job_period(user_id, date(2026, 6, 1), date(2026, 7, 1))
+    _delete_user(user_id)
+
+    with admin_connection() as connection:
+        left = connection.execute("select count(*) from public.job_periods where user_id = %s", (user_id,)).fetchone()
+    assert left == (0,)
+
+
+def test_reminder_run_sends_once_and_settings_are_private(users, monkeypatch):
+    from app import email_sender, profile, reminders
+
+    owner, other = users
+    sent = []
+    monkeypatch.setattr(email_sender, "send", lambda to, subject, text: sent.append(to) or True)
+    soon = (datetime.now(UTC).date().toordinal() + 5)
+    from datetime import date
+
+    profile.save_confirmed(owner, "Passport", {"passport_expiry": date.fromordinal(soon).isoformat()})
+    profile.set_reminders(owner, True, "America/New_York")
+
+    assert profile.reminders_enabled(owner) is True
+    assert profile.reminders_enabled(other) is False
+    profile.set_reminders(other, False, "America/New_York")
+    with user_transaction(other) as connection:
+        assert connection.execute("select count(*) from public.reminder_settings").fetchone() == (1,)
+
+    reminders.run()
+    reminders.run()
+
+    with admin_connection() as connection:
+        email = connection.execute("select email from auth.users where id = %s", (owner,)).fetchone()[0]
+        rows = connection.execute("select days_before from public.reminders_sent where user_id = %s", (owner,)).fetchall()
+    assert sent.count(email) == 1
+    assert rows == [(7,)]
+    with user_transaction(other) as connection:
+        assert connection.execute("select count(*) from public.reminders_sent").fetchone() == (0,)
+
+
+def test_alert_settings_are_private_and_keep_when_email_started(users):
+    from app import alerts
+
+    owner, other = users
+    alerts.save_settings(owner, True, True)
+    with user_transaction(other) as connection:
+        assert alerts.settings_of(connection) == alerts.AlertSettings()
+        assert connection.execute("select * from public.alert_settings").fetchall() == []
+    with user_transaction(owner) as connection:
+        assert alerts.settings_of(connection) == alerts.AlertSettings(True, True)
+        since = connection.execute("select email_since from public.alert_settings").fetchone()[0]
+    # Saving again keeps the time email was first turned on, so nothing older is emailed later.
+    alerts.save_settings(owner, False, True)
+    with user_transaction(owner) as connection:
+        assert connection.execute("select email_since from public.alert_settings").fetchone()[0] == since
+    alerts.save_settings(owner, False, False)
+    with user_transaction(owner) as connection:
+        assert connection.execute("select email_since from public.alert_settings").fetchone()[0] is None
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        with user_transaction(other) as connection:
+            connection.execute("update public.alerts_sent set sent_at = now()")

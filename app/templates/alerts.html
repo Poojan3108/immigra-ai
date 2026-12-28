@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Official updates · Visa Assistant{% endblock %}
+{% block content %}
+<h1>Official updates</h1>
+<p>Changes to US immigration rules from the Federal Register. A person checks each one against the official document before it appears here. We don't yet watch USCIS, State Department or Visa Bulletin announcements, so some changes won't show up here.</p>
+{% if saved %}<p role="status">Your update settings have been saved.</p>{% endif %}
+
+{% if show_all %}
+<p>Showing every checked change.{% if not choice.all_changes %} <a href="/alerts">Show only changes that name your status</a>{% endif %}</p>
+{% elif statuses %}
+<p>Showing changes that name a status in your documents ({{ statuses | join(", ") }}). <a href="/alerts?show=all">Show every change</a></p>
+{% else %}
+<p>Add documents to <a href="/profile">your profile</a> to see the changes that name your status. Until then, <a href="/alerts?show=all">see every change</a>.</p>
+{% endif %}
+
+{% if not changes %}
+<p class="current">{% if show_all %}No changes have been checked and posted yet.{% else %}No checked change names a status in your documents yet. That doesn't mean no change affects you: <a href="/alerts?show=all">see every change</a>.{% endif %}</p>
+{% endif %}
+
+{% for change in changes %}
+<section class="claim">
+  <h2>{{ change.document_title }}</h2>
+  <p><strong>{{ change.stage_label }}</strong>{% if change.follow_up %} · <strong>Follow-up:</strong> this rule changed again since an earlier update below{% endif %}{% if change.from_stage and change.from_stage != change.to_stage %} · was {{ stage_labels.get(change.from_stage, change.from_stage) | lower }}{% endif %}</p>
+  {% for text in change.explanation.get("stage", []) %}<p>{{ text }}</p>{% endfor %}
+  {% if change.explanation.get("summary") %}
+  <h3>What changes</h3>
+  <ul>{% for point in change.explanation["summary"] %}<li>{{ point.text }}<br><small>The document says: "{{ point.quote }}"</small></li>{% endfor %}</ul>
+  {% endif %}
+  {% if change.explanation.get("do") %}
+  <h3>What to do</h3>
+  <ul>{% for point in change.explanation["do"] %}<li>{{ point.text }}<br><small>The document says: "{{ point.quote }}"</small></li>{% endfor %}</ul>
+  {% endif %}
+  {% if change.explanation.get("stage_donts") or change.explanation.get("dont") %}
+  <h3>What not to do</h3>
+  <ul>
+    {% for text in change.explanation.get("stage_donts", []) %}<li>{{ text }}</li>{% endfor %}
+    {% for point in change.explanation.get("dont", []) %}<li>{{ point.text }}<br><small>The document says: "{{ point.quote }}"</small></li>{% endfor %}
+  </ul>
+  {% endif %}
+  <p class="current"><small>
+  {% if change.statuses %}Names: {{ change.statuses | join(", ") }}.{% if change.matches %} This includes a status in your documents.{% endif %}
+  {% else %}This change doesn't name a status we track. It may still apply to you.{% endif %}
+  </small></p>
+  <p><small>Source: <a href="{{ change.url }}" rel="noopener noreferrer">{{ change.citation }}</a>{% if change.published_on %}, published {{ readable(change.published_on) }}{% endif %}. Found {{ readable(change.detected_on) }}{% if change.reviewed_at %}, checked {{ readable(change.reviewed_at.date()) }}{% endif %}.</small></p>
+</section>
+{% endfor %}
+
+<p class="current"><small>This is information from official sources, not legal advice. Before acting on a change in your own case, talk to your DSO (school official) if you're a student or exchange visitor, or an immigration attorney or <a href="https://www.justice.gov/eoir/recognition-and-accreditation-program">accredited representative</a>. Free legal help: <a href="https://www.justice.gov/eoir/list-pro-bono-legal-service-providers">pro bono providers</a>.</small></p>
+
+<h2>Update settings</h2>
+<form method="post" action="/alerts/settings">
+  <p><label><input type="checkbox" name="all_changes" value="yes"{% if choice.all_changes %} checked{% endif %}> Show me every change, not only those that name my status</label></p>
+  <p><label><input type="checkbox" name="email" value="yes"{% if choice.email %} checked{% endif %}> Email me when a new change is posted for me</label></p>
+  <p><small>For your privacy, the email only says there's an update and links here. It never says what the update is about or which status it concerns. You only get emails about changes posted after you turn this on.</small></p>
+  <button type="submit">Save settings</button>
+</form>
+{% endblock %}

@@ -8,3 +8,5 @@ psycopg[binary]
 pillow
 pypdf
 pypdfium2
+fastembed
+tzdata

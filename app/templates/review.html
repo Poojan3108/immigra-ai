@@ -18,7 +18,7 @@
 {% if editing %}
 <p>Change any value to match your document. Clearing a box removes that detail from your profile.</p>
 {% elif read_failed %}
-<p class="error" role="alert">We couldn't read your document right now, possibly because of high demand. You can try again later, or type the details in below.</p>
+<p class="error" role="alert">We couldn't read your document right now, possibly because we've reached our current limit on document reading. You can try again later, or type the details in below.</p>
 {% else %}
 <p>We read these from your document, and we can make mistakes. Check each one against your document. Blank fields weren't found, and won't be saved unless you fill them in.</p>
 {% endif %}

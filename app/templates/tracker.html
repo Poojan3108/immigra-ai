@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Your deadlines · Visa Assistant{% endblock %}
+{% block content %}
+<h1>Your deadlines</h1>
+<p>Worked out from the details you confirmed, as of {{ readable(today) }}. Check every date against your documents, and ask your DSO or attorney before acting on one.</p>
+{% if not has_profile %}
+<p>You haven't saved any details yet, so there's nothing to track. <a href="/documents/upload">Upload a document</a> to start.</p>
+{% endif %}
+
+{% if tracker.mismatches %}
+<h2>Your documents don't match</h2>
+{% for item in tracker.mismatches %}
+<div class="error" role="alert">
+  <p><strong>{{ item.first }}</strong>: {{ item.first_value }}<br><strong>{{ item.second }}</strong>: {{ item.second_value }}</p>
+  <p>{{ item.why }}</p>
+</div>
+{% endfor %}
+{% endif %}
+
+{% for count in tracker.counts %}
+<h2>{{ count.label }}</h2>
+<p{% if count.remaining <= 0 %} class="error" role="alert"{% endif %}>
+  <strong>{{ count.used }} of {{ count.limit }} days used.</strong>
+  {% if count.remaining > 0 %}{{ count.remaining }} left.
+  {% elif count.remaining == 0 %}You've reached the limit. Talk to your DSO now.
+  {% else %}That's {{ -count.remaining }} day{{ "s" if count.remaining != -1 }} over the limit, if the jobs listed are all your OPT work. Talk to your DSO now.{% endif %}
+</p>
+<details>
+  <summary>How this was counted</summary>
+  <ul>{% for line in count.inputs %}<li>{{ line }}</li>{% endfor %}</ul>
+</details>
+<p><small>Source: <a href="{{ count.source.url }}" rel="noopener noreferrer">{{ count.source.citation }}</a>{% if count.note %}. {{ count.note }}{% endif %}</small></p>
+{% for note in rule_warnings(count.source) %}<p><strong>Note:</strong> {{ note }}</p>{% endfor %}
+{% for change in rule_updates(count.source) %}<p><strong>Official update:</strong> {{ change.document_title.rstrip(".") }} ({{ change.stage_label | lower }}), checked {{ readable(change.reviewed_at.date()) }}. It may change this date. We update dates only after checking the official text, so read the update before relying on this one. <a href="/alerts?show=all">Read the update</a></p>{% endfor %}
+{% endfor %}
+
+{% if tracker.deadlines %}
+<h2>Dates, soonest first</h2>
+<ol class="deadlines">
+  {% for item in tracker.deadlines %}
+  <li class="deadline {{ item.level }}">
+    <strong>{{ readable(item.due) }}</strong>:
+    {% if item.level == "passed" %}<span class="current">passed {{ -item.days_left }} day{{ "s" if item.days_left != -1 }} ago</span>
+    {% elif item.days_left == 0 %}<span class="current">today</span>
+    {% else %}{% if item.level == "soon" %}<span class="current">{% else %}<span>{% endif %}in {{ item.days_left }} day{{ "s" if item.days_left != 1 }}</span>{% endif %}
+    <br>{{ item.label }}
+    <br><small>{{ item.based_on }}. Source:
+      {% if item.source.url %}<a href="{{ item.source.url }}" rel="noopener noreferrer">{{ item.source.citation }}</a>{% else %}{{ item.source.citation }}{% endif %}{% if item.source.rule %}, as changed by {{ item.source.rule }}{% endif %}</small>
+    {% if item.note %}<br><small>{{ item.note }}</small>{% endif %}
+    {% for note in rule_warnings(item.source) %}<br><strong>Note:</strong> {{ note }}{% endfor %}
+    {% for change in rule_updates(item.source) %}<br><strong>Official update:</strong> {{ change.document_title.rstrip(".") }} ({{ change.stage_label | lower }}), checked {{ readable(change.reviewed_at.date()) }}. It may change this date. We update dates only after checking the official text, so read the update before relying on this one. <a href="/alerts?show=all">Read the update</a>{% endfor %}
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+{% if tracker.unavailable %}
+<h2>What we can't work out</h2>
+<p>We don't estimate these. They may still matter to you.</p>
+<ul>
+  {% for item in tracker.unavailable %}
+  <li><strong>{{ item.label }}</strong>: {{ item.reason }}
+    {% if item.source %}<br><small>Source: {% if item.source.url %}<a href="{{ item.source.url }}" rel="noopener noreferrer">{{ item.source.citation }}</a>{% else %}{{ item.source.citation }}{% endif %}</small>{% for note in rule_warnings(item.source) %}<br><strong>Note:</strong> {{ note }}{% endfor %}{% for change in rule_updates(item.source) %}<br><strong>Official update:</strong> {{ change.document_title.rstrip(".") }} ({{ change.stage_label | lower }}), checked {{ readable(change.reviewed_at.date()) }}. It may change this date. We update dates only after checking the official text, so read the update before relying on this one. <a href="/alerts?show=all">Read the update</a>{% endfor %}{% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if has_profile and not tracker.statuses %}
+<p>We couldn't tell your status from your documents, so only the dates printed on them are shown.</p>
+{% endif %}
+{% if tracker.statuses_without_rules %}
+<p>We don't have rule-based deadlines for {{ tracker.statuses_without_rules | join(", ") }} yet. Only the dates printed on your documents are shown, and you may have other deadlines that aren't listed here.</p>
+{% endif %}
+<h2>Email reminders</h2>
+{% if reminders_saved %}<p role="status">Your reminder setting has been saved.</p>{% endif %}
+<p>We can email you {{ reminder_days[:-1] | join(", ") }} and {{ reminder_days[-1] }} day{{ "s" if reminder_days[-1] != 1 }} before each date above{% if reminders_on %}, and we're doing so now{% endif %}. For your privacy, an email only says a date is coming up, never what it is. Each one is sent once.</p>
+<form method="post" action="/tracker/reminders">
+  {% if reminders_on %}
+  <input type="hidden" name="enabled" value="no">
+  <button type="submit">Turn off email reminders</button>
+  {% else %}
+  <input type="hidden" name="enabled" value="yes">
+  <button type="submit">Email me before these dates</button>
+  {% endif %}
+</form>
+
+<p><a href="/tracker/details">Add job dates or petition details</a></p>
+<p><a href="/profile">View your profile</a></p>
+<p><a href="/account">Back to your account</a></p>
+{% endblock %}

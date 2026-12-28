@@ -1,0 +1,138 @@
+{
+  "checked_against": "eCFR text dated 2026-10-14, stored in source_documents",
+  "rules": [
+    {
+      "id": "f1_after_program",
+      "kind": "offset",
+      "statuses": [
+        "F-1"
+      ],
+      "when": "not_on_opt",
+      "base": [
+        "i20_program_end"
+      ],
+      "days": 30,
+      "label": "End of the 30 days after your program end date",
+      "note": "This applies once you finish your program. If you stop studying early, it's 30 days from that date. After an authorized withdrawal it's 15 days, and if you fail to maintain status there are none.",
+      "source": {
+        "citation": "8 CFR 214.2(f)(5)(v)",
+        "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(5)(v)",
+        "rule": "91 FR 44976",
+        "effective_on": "2026-09-15"
+      }
+    },
+    {
+      "id": "f1_after_opt",
+      "kind": "offset",
+      "statuses": [
+        "F-1"
+      ],
+      "when": "on_opt",
+      "base": [
+        "ead_expiry",
+        "i20_opt_end"
+      ],
+      "days": 30,
+      "label": "End of the 30 days after your OPT ends",
+      "note": "This applies once your OPT ends. If you stop working early, it's 30 days from that date.",
+      "source": {
+        "citation": "8 CFR 214.2(f)(5)(v)",
+        "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(5)(v)",
+        "rule": "91 FR 44976",
+        "effective_on": "2026-09-15"
+      }
+    },
+    {
+      "id": "opt_travel_signature",
+      "kind": "offset",
+      "statuses": [
+        "F-1"
+      ],
+      "when": "on_opt",
+      "base": [
+        "i20_travel_signature_date"
+      ],
+      "months": 6,
+      "label": "Travel signature on your I-20 stops counting for re-entry on OPT",
+      "note": "To come back and keep working on OPT, you need your EAD and an I-20 signed for travel in the last six months.",
+      "source": {
+        "citation": "8 CFR 214.2(f)(13)(ii)",
+        "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(13)(ii)"
+      }
+    },
+    {
+      "id": "travel_signature_not_on_opt",
+      "kind": "not_calculated",
+      "statuses": [
+        "F-1"
+      ],
+      "when": "not_on_opt",
+      "requires": [
+        "i20_travel_signature_date"
+      ],
+      "label": "How long your travel signature lasts",
+      "reason": "The regulation says your I-20 must be signed for re-entry, but it doesn't say how long a signature lasts when you're not on OPT, and we don't have an official source for that yet. Ask your DSO.",
+      "source": {
+        "citation": "8 CFR 214.2(f)(4)",
+        "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(4)"
+      }
+    },
+    {
+      "id": "opt_unemployment",
+      "kind": "unemployment",
+      "statuses": [
+        "F-1"
+      ],
+      "when": "on_opt",
+      "label": "Unemployment days on OPT",
+      "reason": "You can have up to 90 days of unemployment during post-completion OPT, or 150 in total if you get the 24-month STEM extension. To count yours, add your job dates on the tracker details page.",
+      "source": {
+        "citation": "8 CFR 214.2(f)(10)(ii)(E)",
+        "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(10)(ii)(E)"
+      },
+      "limit_days": 90,
+      "stem_limit_days": 150,
+      "note": "Only work that counts as OPT employment counts here. Ask your DSO if you're not sure whether a job counts."
+    },
+    {
+      "id": "cap_gap",
+      "kind": "cap_gap",
+      "statuses": [
+        "F-1"
+      ],
+      "when": "on_opt",
+      "label": "End of your cap-gap extension",
+      "reason": "If an employer timely filed a cap-subject H-1B petition asking to change your status, your F-1 status and OPT can continue until April 1 of the fiscal year requested or the petition's start date, whichever is earlier. To calculate it, add the petition's details on the tracker details page.",
+      "source": {
+        "citation": "8 CFR 214.2(f)(5)(vii)",
+        "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(5)(vii)"
+      },
+      "note": "This applies only to a timely filed, non-frivolous cap-subject petition asking for a change of status, and only if you haven't violated your F-1 status. It ends if the petition is rejected, denied, revoked or withdrawn.",
+      "ended": "The cap-gap extension ends when the petition is rejected, denied, revoked or withdrawn, or the change of status request is denied or withdrawn. Talk to your DSO and your employer's attorney right away."
+    },
+    {
+      "id": "h1b_job_loss",
+      "kind": "job_loss",
+      "statuses": [
+        "E-1",
+        "E-2",
+        "E-3",
+        "H-1B",
+        "H-1B1",
+        "L-1",
+        "L-1A",
+        "L-1B",
+        "O-1",
+        "TN"
+      ],
+      "label": "End of the 60 days after your job ended",
+      "reason": "If your job ends, you can stay for up to 60 days in a row or until your approved period ends, whichever is shorter, once in each approved period. To calculate it, add your last day of work on the tracker details page.",
+      "source": {
+        "citation": "8 CFR 214.1(l)(2)",
+        "url": "https://www.ecfr.gov/current/title-8/section-214.1#p-214.1(l)(2)"
+      },
+      "days": 60,
+      "note": "Counted from the day after your last day of work. You can use this once in each approved period, DHS can shorten or end it, and you can't work during it unless you're otherwise allowed to. Talk to an immigration attorney about your options."
+    }
+  ]
+}

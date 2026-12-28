@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Ask a question · Visa Assistant{% endblock %}
+{% block content %}
+<h1>Ask a question</h1>
+{% if question %}
+<p><strong>You asked:</strong> {{ question }}</p>
+{% if result.declined_citizen %}
+<p role="status">This assistant covers non-citizen immigration status, so it can't answer questions about a US citizen's own status. You can still ask about a family member's or someone else's situation.</p>
+{% elif result.unavailable %}
+<p class="error" role="alert">We couldn't answer right now because we've reached our current limit on questions. Please try again in a few minutes. Nothing about your question caused this.</p>
+{% elif result.not_found %}
+<p role="status"><strong>Not found.</strong> I couldn't find an answer to this in the official sources I have, so I won't guess. Your DSO, an immigration attorney or the agency that handles your case can help.</p>
+{% else %}
+{% if result.about_someone_else %}<p class="current">This answer is about the situation you described, not your own profile.</p>{% endif %}
+<div class="answer">
+  {% for statement in result.statements %}<p>{{ statement.text }} <a href="#source-{{ statement.citation }}">[{{ statement.citation }}]</a></p>{% endfor %}
+</div>
+{% if result.profile_used %}<p class="current">Based on your profile: {{ result.profile_used | join(", ") }}. If any of these are out of date, <a href="/profile">update your profile</a>.</p>{% endif %}
+{% endif %}
+{% if result.pending %}
+<h2>Pending rules (not law yet)</h2>
+<p>These are proposed or haven't taken effect, so they don't apply now and may change.</p>
+{% for statement in result.pending %}<p>{{ statement.text }} <a href="#source-{{ statement.citation }}">[{{ statement.citation }}]</a></p>{% endfor %}
+{% endif %}
+{% if result.referral %}
+<p class="error" role="alert">
+  This kind of situation can affect your status, so please talk to
+  {% if result.referral == "dso_and_attorney" %}your DSO (school official) and {% endif %}an immigration attorney or an
+  <a href="https://www.justice.gov/eoir/recognition-and-accreditation-program">accredited representative</a>.
+  Free legal help: <a href="https://www.justice.gov/eoir/list-pro-bono-legal-service-providers">pro bono providers</a>.
+</p>
+{% endif %}
+{% if result.citations %}
+<h2>Sources</h2>
+{% if result.tracker_warning %}<p><strong>Some of these sources have changed stage or are affected by a court order since they were collected. Read the notes below before relying on them.</strong></p>{% endif %}
+<ol>
+  {% for source in result.citations %}
+  <li id="source-{{ source.number }}" value="{{ source.number }}">
+    <a href="{{ source.url }}">{{ source.citation }}</a>, {{ source.title.rstrip('.') }}.
+    {% if source.legal_status == "in_effect" %}In effect{% elif source.legal_status == "proposed" %}Proposed, not law{% else %}Final, not yet effective{% endif %},
+    as of {{ source.source_as_of }}.
+    {% for note in source.tracker_notes %}<br><strong>Note:</strong> {{ note }}{% endfor %}
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% endif %}
+<form method="post" action="/ask">
+  {% for item in history %}<input type="hidden" name="history" value="{{ item }}">{% endfor %}
+  <label for="question">{% if question %}Ask a follow-up{% else %}Your question{% endif %}</label>
+  <textarea id="question" name="question" rows="3" maxlength="1000" required style="width:100%;box-sizing:border-box;font-size:1rem;padding:0.6rem;margin-top:0.25rem"></textarea>
+  <button type="submit">Ask</button>
+</form>
+<p>Answers come only from official US government sources and cite them. Your questions aren't saved.</p>
+<p><a href="/account">Back to your account</a></p>
+{% endblock %}

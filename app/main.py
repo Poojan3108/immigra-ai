@@ -1,4 +1,7 @@
 import logging
+import secrets
+import uuid
+from datetime import date
 from pathlib import Path
 from typing import Annotated
 
@@ -9,9 +12,18 @@ from fastapi.templating import Jinja2Templates
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartParser
 
-from app import ai, auth, document_reader, profile, uploads
+from app import ai, alerts, answers, auth, dates, deadlines, document_reader, profile, reminders, rule_tracker, rumors, uploads, watch
 from app.config import settings
-from app.document_fields import ValueType, allowed_fields, field_label, field_prefixes
+from app.db import user_transaction
+from app.document_fields import (
+    CAP_STATUSES,
+    ENTERED_FIELDS,
+    ENTERED_SOURCE,
+    ValueType,
+    allowed_fields,
+    field_label,
+    field_prefixes,
+)
 from app.logging_config import configure_logging
 
 configure_logging()
@@ -22,6 +34,8 @@ logger = logging.getLogger(__name__)
 ACCESS_COOKIE = "access_token"
 REFRESH_COOKIE = "refresh_token"
 REFRESH_COOKIE_MAX_AGE = 60 * 60 * 24 * 30
+# Set by the page script, so "today" is the person's date, not the server's.
+TIME_ZONE_COOKIE = "tz"
 MIN_PASSWORD_LENGTH = 12
 
 UNAVAILABLE_MESSAGE = "We couldn't reach the login service. Please try again in a few minutes."
@@ -315,6 +329,259 @@ def view_profile(request: Request, user: CurrentUser, saved: bool = False) -> Re
     ]
     sources = sorted({source for _, _, source in rows if source in document_reader.DOCUMENT_TYPES})
     return templates.TemplateResponse(request, "profile.html", {"fields": fields, "sources": sources, "saved": saved})
+
+
+@app.get("/ask")
+def ask_page(request: Request, user: CurrentUser) -> Response:
+    return templates.TemplateResponse(request, "ask.html", {"history": []})
+
+
+@app.post("/ask")
+async def ask(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    question = str(form.get("question") or "").strip()[: answers.MAX_QUESTION_CHARACTERS]
+    # Kept only in the page, so no conversation is stored anywhere.
+    history = [str(item)[: answers.MAX_QUESTION_CHARACTERS] for item in form.getlist("history")][-2:]
+    if not question:
+        return templates.TemplateResponse(request, "ask.html", {"history": history}, status_code=400)
+    rows = await run_in_threadpool(profile.saved_rows, user.id)
+    jobs = await run_in_threadpool(profile.job_periods, user.id)
+    # Q&A gets the tracker's dates, so the two never disagree (T1.13).
+    tracker = deadlines.track(rows, person_today(request), [(start, end) for _, start, end in jobs])
+    rows = [*rows, *deadlines.as_profile_rows(tracker)]
+    result = await run_in_threadpool(answers.answer, user.id, question, rows, history, person_today(request))
+    return templates.TemplateResponse(
+        request, "ask.html", {"question": question, "result": result, "history": [*history, question][-2:]}
+    )
+
+
+@app.get("/rumors")
+def rumors_page(request: Request, user: CurrentUser) -> Response:
+    return templates.TemplateResponse(request, "rumors.html", {"max_characters": rumors.MAX_TEXT_CHARACTERS})
+
+
+@app.post("/rumors")
+async def check_rumor(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    # Not stored or logged: a forward can hold other people's names and numbers.
+    text = str(form.get("text") or "").strip()[: rumors.MAX_TEXT_CHARACTERS]
+    context = {"max_characters": rumors.MAX_TEXT_CHARACTERS}
+    if not text:
+        return templates.TemplateResponse(request, "rumors.html", context, status_code=400)
+    rows = await run_in_threadpool(profile.saved_rows, user.id)
+    result = await run_in_threadpool(rumors.check, user.id, text, rows, person_today(request))
+    return templates.TemplateResponse(request, "rumors.html", {**context, "result": result})
+
+
+def person_today(request: Request) -> date:
+    return dates.today_in(dates.time_zone(request.cookies.get(TIME_ZONE_COOKIE)))
+
+
+@app.get("/tracker")
+def tracker_page(request: Request, user: CurrentUser, reminders_saved: bool = False) -> Response:
+    rows = profile.saved_rows(user.id)
+    jobs = profile.job_periods(user.id)
+    today = person_today(request)
+    tracker = deadlines.track(rows, today, [(start, end) for _, start, end in jobs])
+    # Deadlines assume their rule is in effect, so the shared tracker's stage is shown wherever it isn't.
+    rules = rule_tracker.load(user.id)
+    # Approved official changes behind a deadline's rule or section are noted beside it (A1.11).
+    changes = alerts.approved_changes(user.id)
+    return templates.TemplateResponse(
+        request,
+        "tracker.html",
+        {
+            "tracker": tracker,
+            "rule_warnings": lambda source: rule_tracker.warnings(rules, [source.citation, source.rule], today),
+            "rule_updates": alerts.deadline_updates(changes, rules, today),
+            "today": today,
+            "readable": dates.readable,
+            "has_profile": bool(rows),
+            "reminders_on": profile.reminders_enabled(user.id),
+            "reminder_days": reminders.REMINDER_DAYS,
+            "reminders_saved": reminders_saved,
+        },
+    )
+
+
+@app.post("/tracker/reminders")
+async def save_reminders(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    enabled = form.get("enabled") == "yes"
+    # Stored so the daily run counts days from the person's own date.
+    zone = dates.time_zone(request.cookies.get(TIME_ZONE_COOKIE)).key
+    await run_in_threadpool(profile.set_reminders, user.id, enabled, zone)
+    return RedirectResponse("/tracker?reminders_saved=1", status_code=303)
+
+
+@app.get("/alerts")
+def alerts_page(request: Request, user: CurrentUser, show: str = "", saved: bool = False) -> Response:
+    """Approved official changes that name a status in the person's documents, or all of them (A1.10)."""
+    statuses = deadlines.statuses_in(profile.saved_rows(user.id))
+    with user_transaction(user.id) as connection:
+        choice = alerts.settings_of(connection)
+        show_all = show == "all" or choice.all_changes
+        changes = alerts.history(connection, statuses, show_all)
+    return templates.TemplateResponse(
+        request,
+        "alerts.html",
+        {
+            "changes": changes, "statuses": statuses, "show_all": show_all, "choice": choice, "saved": saved,
+            "readable": dates.readable, "stage_labels": rule_tracker.STAGE_LABELS,
+        },
+    )
+
+
+@app.post("/alerts/settings")
+async def save_alert_settings(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    await run_in_threadpool(alerts.save_settings, user.id, form.get("all_changes") == "yes", form.get("email") == "yes")
+    return RedirectResponse("/alerts?saved=1", status_code=303)
+
+
+@app.get("/tasks/send-alerts")
+def send_alert_emails(request: Request) -> Response:
+    """Started once a day by the scheduler, after the watch run."""
+    if not from_scheduler(request):
+        return PlainTextResponse("Not found", status_code=404)
+    summary = alerts.send_emails()
+    return PlainTextResponse(f"{summary.people} people, {summary.emails_sent} sent, {summary.not_sent} not sent, {len(summary.errors)} errors")
+
+
+@app.get("/tasks/send-reminders")
+def send_reminders(request: Request) -> Response:
+    """Started once a day by the scheduler, which sends the shared secret."""
+    if not from_scheduler(request):
+        return PlainTextResponse("Not found", status_code=404)
+    summary = reminders.run()
+    return PlainTextResponse(f"{summary.people} people, {summary.emails_sent} sent, {summary.not_sent} not sent, {len(summary.errors)} errors")
+
+
+def from_scheduler(request: Request) -> bool:
+    """The scheduler sends the shared secret. Unset means these runs can't be started over the web."""
+    expected = settings.cron_secret.get_secret_value() if settings.cron_secret else ""
+    given = request.headers.get("authorization", "")
+    return bool(expected) and secrets.compare_digest(given.encode(), f"Bearer {expected}".encode())
+
+
+@app.get("/tasks/watch")
+def watch_sources(request: Request) -> Response:
+    """The daily Federal Register watch run (A1.1)."""
+    if not from_scheduler(request):
+        return PlainTextResponse("Not found", status_code=404)
+    summary = watch.run()
+    # Explanations come after the run is recorded, so a model outage never fails the watcher (A1.8).
+    explained = alerts.explain_pending() if summary.ok else 0
+    status = "ok" if summary.ok else f"failed: {summary.error_type}"
+    return PlainTextResponse(f"{status}, {summary.documents} documents, {summary.changes_saved} new changes, "
+                             f"{explained} explained",
+                             status_code=200 if summary.ok else 500)
+
+
+@app.get("/tasks/watcher-health")
+def check_watchers(request: Request) -> Response:
+    """Scheduled apart from the watch run, so a watcher that stops running still raises an alarm (A1.12)."""
+    if not from_scheduler(request):
+        return PlainTextResponse("Not found", status_code=404)
+    found = watch.health()
+    if found:
+        watch.alarm(found)
+    return PlainTextResponse("ok" if not found else "; ".join(found), status_code=200 if not found else 503)
+
+
+@app.get("/health/watchers")
+def watchers_health() -> Response:
+    """For an outside uptime monitor, in case the scheduler itself stops. Shows only watcher names and
+    error types."""
+    found = watch.health()
+    return PlainTextResponse("ok" if not found else "; ".join(found), status_code=200 if not found else 503)
+
+
+def tracker_details_page(request: Request, user_id: str, errors: list[str] = (), status_code: int = 200, saved: bool = False) -> Response:
+    entered = profile.current_fields(user_id, ENTERED_SOURCE)
+    return templates.TemplateResponse(
+        request,
+        "tracker_details.html",
+        {
+            "entered": entered,
+            "jobs": profile.job_periods(user_id),
+            "cap_statuses": CAP_STATUSES,
+            "labels": {key: label for key, (label, _) in ENTERED_FIELDS.items()},
+            "readable": dates.readable,
+            "errors": errors,
+            "saved": saved,
+        },
+        status_code=status_code,
+    )
+
+
+@app.get("/tracker/details")
+def tracker_details(request: Request, user: CurrentUser, saved: bool = False) -> Response:
+    return tracker_details_page(request, user.id, saved=saved)
+
+
+def _form_date(form, name: str, label: str, errors: list[str]) -> date | None:
+    value = str(form.get(name) or "").strip()
+    if not value:
+        return None
+    parsed = dates.parse_date(value)
+    if parsed is None:
+        errors.append(f"{label} must be a date.")
+    return parsed
+
+
+@app.post("/tracker/details")
+async def save_tracker_details(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    errors: list[str] = []
+    values: dict[str, str] = {}
+    for key in ("entered_opt_first_start", "entered_last_work_day"):
+        parsed = _form_date(form, key, ENTERED_FIELDS[key][0], errors)
+        if parsed:
+            values[key] = parsed.isoformat()
+    year = str(form.get("entered_cap_fiscal_year") or "").strip()
+    status = str(form.get("entered_cap_status") or "").strip()
+    if year:
+        if not (year.isdigit() and 2000 <= int(year) <= 2100):
+            errors.append("The fiscal year must be a year, like 2027.")
+        elif status not in CAP_STATUSES:
+            errors.append("Choose your petition's status.")
+        else:
+            values["entered_cap_fiscal_year"], values["entered_cap_status"] = year, status
+    if form.get("entered_no_jobs") == "yes":
+        values["entered_no_jobs"] = "yes"
+    if errors:
+        return tracker_details_page(request, user.id, errors, status_code=400)
+    cleared = tuple(key for key in ENTERED_FIELDS if key not in values)
+    await run_in_threadpool(profile.save_confirmed, user.id, ENTERED_SOURCE, values, cleared)
+    return RedirectResponse("/tracker/details?saved=1", status_code=303)
+
+
+@app.post("/tracker/jobs")
+async def add_job(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    errors: list[str] = []
+    start = _form_date(form, "start_date", "The start date", errors)
+    end = _form_date(form, "end_date", "The end date", errors)
+    if start is None and not errors:
+        errors.append("Enter the job's start date.")
+    if start and end and end < start:
+        errors.append("The end date can't be before the start date.")
+    if errors:
+        return tracker_details_page(request, user.id, errors, status_code=400)
+    await run_in_threadpool(profile.add_job_period, user.id, start, end)
+    return RedirectResponse("/tracker/details?saved=1", status_code=303)
+
+
+@app.post("/tracker/jobs/delete")
+async def delete_job(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    try:
+        period_id = str(uuid.UUID(str(form.get("id") or "")))
+    except ValueError:
+        return tracker_details_page(request, user.id, ["That job wasn't found."], status_code=400)
+    await run_in_threadpool(profile.delete_job_period, user.id, period_id)
+    return RedirectResponse("/tracker/details?saved=1", status_code=303)
 
 
 @app.post("/logout")

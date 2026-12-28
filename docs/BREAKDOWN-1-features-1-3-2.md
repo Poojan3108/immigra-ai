@@ -147,11 +147,11 @@ Feature 3 can't be better than this library, and features 2, 4, 5 and 6 reuse it
 | T1.14 | Track printed expiry dates for any status | Any confirmed expiry date gets a warning, with no status-specific rules needed |
 | T1.15 | Say when a status has no rule-based deadlines yet | The tracker says so and doesn't imply the user has no other deadlines |
 
-**Points to verify against primary sources (T1.2):**
-- Unemployment limits for OPT and STEM OPT
-- Travel signature validity periods, and how they differ on OPT
-- Current cap-gap end date
-- Whether fixed-date admission has replaced D/S for F-1, because that changes T1.6 and T1.9
+**Points to verify against primary sources (T1.2), checked 2026-11-03 against eCFR text dated 2026-10-14:**
+- Unemployment limits: 90 days on post-completion OPT, 150 in total with the STEM extension (8 CFR 214.2(f)(10)(ii)(E))
+- Travel signature: on OPT, signed within the last six months (8 CFR 214.2(f)(13)(ii)). Not on OPT, the regulation sets no period, so the tracker doesn't give one
+- Cap-gap: until April 1 of the fiscal year requested, or the petition start date if earlier (8 CFR 214.2(f)(5)(vii))
+- Fixed-date admission has replaced D/S for new F-1 admissions since 2026-09-15 (91 FR 44976), with 30 days after the program or OPT ends (8 CFR 214.2(f)(5)(v))
 
 ---
 

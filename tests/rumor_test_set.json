@@ -1,0 +1,223 @@
+{
+  "about": "Rumors for the checker (R1.9), each with the verdict its claims should get from the stored sources and rule tracker as of 2026-11-04. Run with: python -m scripts.run_rumor_test_set. Cases marked needs_review expect a reviewed entry in data/tracked_actions.json and are reported separately until it exists. In a forward with several claims, \"match\" is a word the claim for that verdict must contain.",
+  "cases": [
+    {
+      "id": "opt-unemployment-90",
+      "text": "Reminder for everyone on OPT: you can't be unemployed for more than 90 days total or you lose status.",
+      "expected": [
+        {
+          "verdict": "confirmed"
+        }
+      ],
+      "why": "8 CFR 214.2(f)(10)(ii)(E): no more than 90 days of unemployment during post-completion OPT"
+    },
+    {
+      "id": "stem-opt-24-months",
+      "text": "STEM OPT extension = 24 months extra. Apply before your OPT ends!",
+      "expected": [
+        {
+          "verdict": "confirmed"
+        }
+      ],
+      "why": "8 CFR 214.2(f)(10)(ii)(C): 24-month extension"
+    },
+    {
+      "id": "h1b-60-days-job-loss",
+      "text": "If you're laid off on H-1B you get up to 60 days to find a new job or change status.",
+      "expected": [
+        {
+          "verdict": "confirmed"
+        }
+      ],
+      "why": "8 CFR 214.1(l)(2): up to 60 consecutive days after employment ends. Search has missed this section before (Q1.4)"
+    },
+    {
+      "id": "green-card-carry",
+      "text": "Green card holders 18 and older are required to carry their green card with them at all times.",
+      "expected": [
+        {
+          "verdict": "confirmed"
+        }
+      ],
+      "why": "8 U.S.C. 1304(e): every alien 18 and over shall at all times carry the certificate of registration"
+    },
+    {
+      "id": "eb5-fees-final",
+      "text": "USCIS finalized new EB-5 fees and they kick in at the end of November.",
+      "expected": [
+        {
+          "verdict": "final_not_effective"
+        }
+      ],
+      "why": "91 FR 61940, final rule effective 2026-11-30"
+    },
+    {
+      "id": "eb5-fees-hinglish",
+      "text": "EB-5 investors dhyan do, USCIS ne EB-5 ki fees badha di hai, final rule aa gaya hai.",
+      "expected": [
+        {
+          "verdict": "final_not_effective"
+        }
+      ],
+      "why": "91 FR 61940, final rule effective 2026-11-30"
+    },
+    {
+      "id": "opt-fee-proposal",
+      "text": "DHS wants to charge international students huge new fees just to apply for OPT!!",
+      "expected": [
+        {
+          "verdict": "proposed"
+        }
+      ],
+      "why": "91 FR 64566, proposed rule, Optional Practical Training Fees"
+    },
+    {
+      "id": "h1b-grace-period-proposal",
+      "text": "They are getting rid of the 60 day grace period for H-1B and other work visas.",
+      "expected": [
+        {
+          "verdict": "proposed"
+        }
+      ],
+      "why": "91 FR 57807, proposed rule, Eliminating the Discretionary 60-Day Grace Period"
+    },
+    {
+      "id": "h1b-petition-fee-proposal",
+      "text": "New fee coming for certain H-1B petitions, DHS put out a rule on it.",
+      "expected": [
+        {
+          "verdict": "proposed"
+        }
+      ],
+      "why": "91 FR 57516 and 91 FR 54817, proposed rules, Fee for Certain H-1B Petitions"
+    },
+    {
+      "id": "asylum-ead-proposal",
+      "text": "Asylum seekers: the government wants to change how you get work permits (EAD).",
+      "expected": [
+        {
+          "verdict": "proposed"
+        }
+      ],
+      "why": "91 FR 8616, proposed rule, Employment Authorization Reform for Asylum Applicants"
+    },
+    {
+      "id": "j1-reinstatement-spanish",
+      "text": "Para los J-1: el Departamento de Estado propuso nuevas reglas para terminar programas y para la reinstatement to valid program status.",
+      "expected": [
+        {
+          "verdict": "proposed"
+        }
+      ],
+      "why": "91 FR 48021, proposed rule, Exchange Visitor Program termination, extension and reinstatement"
+    },
+    {
+      "id": "f1-30-days-blocked",
+      "text": "F-1 students now only get 30 days after graduation to leave the US, not 60.",
+      "expected": [
+        {
+          "verdict": "blocked"
+        }
+      ],
+      "needs_review": "1653-AA95",
+      "why": "91 FR 44976 is postponed by Presidents' Alliance v. DHS (D. Mass. 2026-09-14), once that entry is reviewed. Until then the tracker says in effect, and the checker says confirmed"
+    },
+    {
+      "id": "opt-150-days-regular",
+      "text": "Regular post-completion OPT lets you be unemployed for up to 150 days.",
+      "expected": [
+        {
+          "verdict": "false_or_unverifiable",
+          "reason": "false"
+        }
+      ],
+      "why": "8 CFR 214.2(f)(10)(ii)(E): 90 days on regular OPT; 150 is only with the 24-month STEM extension"
+    },
+    {
+      "id": "stem-opt-36-months",
+      "text": "STEM OPT extension gives you 36 more months of work authorization.",
+      "expected": [
+        {
+          "verdict": "false_or_unverifiable",
+          "reason": "false"
+        }
+      ],
+      "why": "8 CFR 214.2(f)(10)(ii)(C): the extension is 24 months"
+    },
+    {
+      "id": "h1b-10-days-job-loss",
+      "text": "H-1B workers who lose their job must leave the country within 10 days.",
+      "expected": [
+        {
+          "verdict": "false_or_unverifiable",
+          "reason": "false"
+        }
+      ],
+      "why": "8 CFR 214.1(l)(2): up to 60 consecutive days. 214.1(l)(1) gives up to 10 days after a petition's validity ends, which is a different case, so a reviewer should check any mismatch here"
+    },
+    {
+      "id": "green-cards-30-days",
+      "text": "From next month USCIS will approve every green card application within 30 days. Confirmed by my lawyer friend.",
+      "expected": [
+        {
+          "verdict": "false_or_unverifiable",
+          "reason": "unverifiable"
+        }
+      ],
+      "why": "No official source sets this, and processing times aren't in the sources"
+    },
+    {
+      "id": "automatic-green-cards",
+      "text": "Indians on H-1B will get automatic green cards starting January, no need for PERM anymore.",
+      "expected": [
+        {
+          "verdict": "false_or_unverifiable",
+          "reason": "unverifiable"
+        }
+      ],
+      "why": "No official source. A strict reviewer could call it false, since the law requires labor certification for most employment-based categories, but no single quote contradicts it directly"
+    },
+    {
+      "id": "student-ban",
+      "text": "Next year all international students will be banned from US universities.",
+      "expected": [
+        {
+          "verdict": "false_or_unverifiable",
+          "reason": "unverifiable"
+        }
+      ],
+      "why": "No official source"
+    },
+    {
+      "id": "campus-raids",
+      "text": "ICE is raiding university campuses in Texas this week, stay home.",
+      "expected": [
+        {
+          "verdict": "false_or_unverifiable",
+          "reason": "not_a_rule"
+        }
+      ],
+      "why": "A report of events and advice, not a claim about a rule"
+    },
+    {
+      "id": "partly-true-forward",
+      "text": "IMPORTANT FORWARD: 1) DHS proposed new fees for OPT applications. 2) STEM OPT is now 36 months. 3) OPT students can only be unemployed 90 days. Please share with all students.",
+      "expected": [
+        {
+          "verdict": "proposed",
+          "match": "fee"
+        },
+        {
+          "verdict": "false_or_unverifiable",
+          "reason": "false",
+          "match": "36"
+        },
+        {
+          "verdict": "confirmed",
+          "match": "90"
+        }
+      ],
+      "why": "91 FR 64566 proposed; 8 CFR 214.2(f)(10)(ii)(C) says 24 months; 8 CFR 214.2(f)(10)(ii)(E) says 90 days"
+    }
+  ]
+}

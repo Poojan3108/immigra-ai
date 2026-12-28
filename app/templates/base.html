@@ -12,8 +12,20 @@
     button { margin-top: 1.25rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
     .error { background: #fdecea; color: #8a1c12; padding: 0.75rem; border-radius: 0.25rem; }
     .current { margin: 0.25rem 0 0; font-size: 0.875rem; color: #8a1c12; }
+    select { width: 100%; padding: 0.6rem; margin-top: 0.25rem; font-size: 1rem; }
+    label.checkbox { font-weight: 400; }
+    label.checkbox input { width: auto; margin-right: 0.5rem; }
+    .hint { margin: 0.25rem 0 0; font-size: 0.875rem; color: #52606d; }
+    form.inline { display: inline; }
+    form.inline button { margin: 0 0 0 0.5rem; padding: 0.2rem 0.6rem; font-size: 0.875rem; }
+    .deadlines li { margin-bottom: 1rem; }
+    .deadline.passed { color: #52606d; }
     .legal-notice { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #cbd2d9; font-size: 0.875rem; color: #52606d; }
   </style>
+  <script>
+    // Lets the server count days from the person's own date. It holds a place name only, like America/Chicago.
+    try { document.cookie = "tz=" + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + "; path=/; max-age=31536000; samesite=lax; secure"; } catch (e) {}
+  </script>
 </head>
 <body>
   {% block content %}{% endblock %}

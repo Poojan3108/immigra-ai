@@ -80,7 +80,25 @@ DOCUMENT_FIELDS: dict[str, dict[str, ValueType]] = {
 }
 
 
+# Facts the person types in for the tracker, because no document shows them.
+ENTERED_SOURCE = "Entered by you"
+ENTERED_FIELDS: dict[str, tuple[str, ValueType]] = {
+    "entered_opt_first_start": ("First day of your post-completion OPT", D),
+    "entered_cap_fiscal_year": ("Fiscal year your H-1B cap petition asks for", T),
+    "entered_cap_status": ("Your H-1B cap petition's status", T),
+    "entered_last_work_day": ("Last day of work at the job your status is based on", D),
+    # "yes" when the person has had no job during OPT, so a count with no jobs isn't a guess.
+    "entered_no_jobs": ("You haven't had a job during OPT", T),
+}
+CAP_STATUSES = {
+    "pending": "Filed, no decision yet",
+    "approved": "Approved",
+    "ended": "Rejected, denied, revoked or withdrawn",
+}
+
+
 _PREFIXES = {
+    "entered_": ENTERED_SOURCE,
     "i20_": "I-20",
     "ds2019_": "DS-2019",
     "ead_": "EAD",
@@ -97,6 +115,9 @@ field_prefixes = tuple(_PREFIXES)
 
 def field_label(key: str, with_document: bool = False) -> str:
     """with_document is for pages showing several documents' fields together."""
+    if key in ENTERED_FIELDS:
+        label = ENTERED_FIELDS[key][0]
+        return f"{label} ({ENTERED_SOURCE.lower()})" if with_document else label
     document = ""
     for prefix, name in _PREFIXES.items():
         if key.startswith(prefix):

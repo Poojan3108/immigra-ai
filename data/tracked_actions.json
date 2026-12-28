@@ -1,0 +1,34 @@
+{
+  "about": "Entries for the rule tracker (app/rule_tracker.py) that a person has read in the original document. An entry reaches users only once checked_by and checked_on are filled in. List new candidates with: python -m scripts.list_tracker_candidates",
+  "fields": {
+    "rule": "The rule it belongs to: a RIN such as 1653-AA95, a Federal Register citation, or a new id for an action with no rule",
+    "rule_title": "Needed only when the rule isn't already tracked",
+    "kind": "court_order, presidential_action (in effect from effective_on), announcement (no official rule text yet), effective_date (a checked new effective date), or withdrawal",
+    "citation": "How the document is cited",
+    "title": "The document's title or case name",
+    "url": "A link to the official copy",
+    "date": "The date the document was issued",
+    "effective_on": "presidential_action and effective_date only",
+    "ends_on": "court_order only: the day it stopped applying, once it has",
+    "court": "court_order only",
+    "scope": "court_order only: where and for whom it applies, and whether it covers all or part of the rule",
+    "affects": "Sections it changes or blocks, such as 8 CFR 214.2, so Q&A can warn on them",
+    "checked_by": "Who read the document",
+    "checked_on": "When they last checked it is still current, including any appeal"
+  },
+  "actions": [
+    {
+      "rule": "1653-AA95",
+      "kind": "court_order",
+      "citation": "No. 1:26-cv-13799-FDS (D. Mass.)",
+      "title": "Presidents' Alliance on Higher Education and Immigration v. U.S. Department of Homeland Security, Memorandum and Order on Motion for Preliminary Injunction",
+      "url": "https://www.govinfo.gov/app/details/USCOURTS-mad-1_26-cv-13799",
+      "date": "2026-09-14",
+      "court": "US District Court for the District of Massachusetts",
+      "scope": "Nationwide. Postpones the effective date of the whole final rule (91 FR 44976) under 5 U.S.C. 705. The court did not vacate the rule.",
+      "affects": ["8 CFR 214.2"],
+      "checked_by": "",
+      "checked_on": ""
+    }
+  ]
+}
