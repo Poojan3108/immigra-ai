@@ -1,0 +1,1448 @@
+{
+ "today": "2026-12-28",
+ "about": "Trips with the steps, risks and referral expected (V1.10). Profiles are fake. Review by a qualified person waits on D7.",
+ "scenarios": [
+  {
+   "id": "f1_short_trip_all_valid",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ],
+    [
+     "i20_travel_signature_date",
+     "2026-12-01",
+     "I-20"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-26",
+    "destination": "India"
+   },
+   "expect": {
+    "no_stop": true,
+    "ok": [
+     "visa is still valid"
+    ],
+    "checklist": [
+     "I-20 endorsed"
+    ],
+    "unavailable": [
+     "travel signature lasts"
+    ],
+    "referral": false,
+    "needs_visa": false
+   }
+  },
+  {
+   "id": "opt_signature_too_old",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2026-05-15",
+     "I-20"
+    ],
+    [
+     "i20_opt_start",
+     "2026-06-01",
+     "I-20"
+    ],
+    [
+     "i20_opt_end",
+     "2027-05-31",
+     "I-20"
+    ],
+    [
+     "ead_category",
+     "(c)(3)(B)",
+     "EAD"
+    ],
+    [
+     "ead_valid_from",
+     "2026-06-01",
+     "EAD"
+    ],
+    [
+     "ead_expiry",
+     "2027-05-31",
+     "EAD"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ],
+    [
+     "i20_travel_signature_date",
+     "2026-08-01",
+     "I-20"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-02-01",
+    "return_on": "2027-03-01",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "travel signature will be too old"
+    ],
+    "checklist": [
+     "EAD"
+    ],
+    "referral": false
+   }
+  },
+  {
+   "id": "opt_signature_recent",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2026-05-15",
+     "I-20"
+    ],
+    [
+     "i20_opt_start",
+     "2026-06-01",
+     "I-20"
+    ],
+    [
+     "i20_opt_end",
+     "2027-05-31",
+     "I-20"
+    ],
+    [
+     "ead_category",
+     "(c)(3)(B)",
+     "EAD"
+    ],
+    [
+     "ead_valid_from",
+     "2026-06-01",
+     "EAD"
+    ],
+    [
+     "ead_expiry",
+     "2027-05-31",
+     "EAD"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ],
+    [
+     "i20_travel_signature_date",
+     "2026-12-01",
+     "I-20"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "no_stop": true,
+    "ok": [
+     "travel signature still counts"
+    ]
+   }
+  },
+  {
+   "id": "opt_no_signature",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2026-05-15",
+     "I-20"
+    ],
+    [
+     "i20_opt_start",
+     "2026-06-01",
+     "I-20"
+    ],
+    [
+     "i20_opt_end",
+     "2027-05-31",
+     "I-20"
+    ],
+    [
+     "ead_category",
+     "(c)(3)(B)",
+     "EAD"
+    ],
+    [
+     "ead_valid_from",
+     "2026-06-01",
+     "EAD"
+    ],
+    [
+     "ead_expiry",
+     "2027-05-31",
+     "EAD"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "warn": [
+     "Get your I-20 signed"
+    ]
+   }
+  },
+  {
+   "id": "opt_ead_ends_during_trip",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2026-05-15",
+     "I-20"
+    ],
+    [
+     "i20_opt_start",
+     "2026-06-01",
+     "I-20"
+    ],
+    [
+     "i20_opt_end",
+     "2027-05-31",
+     "I-20"
+    ],
+    [
+     "ead_category",
+     "(c)(3)(B)",
+     "EAD"
+    ],
+    [
+     "ead_valid_from",
+     "2026-06-01",
+     "EAD"
+    ],
+    [
+     "ead_expiry",
+     "2027-05-31",
+     "EAD"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ],
+    [
+     "i20_travel_signature_date",
+     "2026-12-01",
+     "I-20"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-05-20",
+    "return_on": "2027-06-10",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "your EAD expires"
+    ],
+    "during_trip": [
+     "EAD expires"
+    ]
+   }
+  },
+  {
+   "id": "f1_six_month_trip",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-07-10",
+    "destination": "India"
+   },
+   "expect": {
+    "warn": [
+     "longer than five months"
+    ]
+   }
+  },
+  {
+   "id": "f1_expired_visa_mexico_10_days",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2026-10-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-15",
+    "destination": "Mexico"
+   },
+   "expect": {
+    "warn": [
+     "Automatic visa revalidation may"
+    ],
+    "needs_visa": false
+   }
+  },
+  {
+   "id": "f1_expired_visa_mexico_40_days",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2026-10-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-02-14",
+    "destination": "Mexico"
+   },
+   "expect": {
+    "stop": [
+     "need a new visa"
+    ],
+    "needs_visa": true
+   }
+  },
+  {
+   "id": "f1_expired_visa_cuba",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2026-10-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-15",
+    "destination": "Cuba"
+   },
+   "expect": {
+    "stop": [
+     "need a new visa"
+    ],
+    "needs_visa": true
+   }
+  },
+  {
+   "id": "f1_expired_visa_jamaica",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2026-10-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-15",
+    "destination": "Jamaica"
+   },
+   "expect": {
+    "warn": [
+     "Automatic visa revalidation may"
+    ],
+    "needs_visa": false
+   }
+  },
+  {
+   "id": "h1b_expired_visa_jamaica",
+   "profile": [
+    [
+     "status_or_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_valid_until",
+     "2028-09-30",
+     "I-797"
+    ],
+    [
+     "i94_admit_until",
+     "2028-09-30",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "H-1B",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2026-10-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-15",
+    "destination": "Jamaica"
+   },
+   "expect": {
+    "stop": [
+     "need a new visa"
+    ],
+    "needs_visa": true
+   }
+  },
+  {
+   "id": "h1b_expired_visa_canada",
+   "profile": [
+    [
+     "status_or_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_valid_until",
+     "2028-09-30",
+     "I-797"
+    ],
+    [
+     "i94_admit_until",
+     "2028-09-30",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "H-1B",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2026-10-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-12",
+    "destination": "Canada"
+   },
+   "expect": {
+    "warn": [
+     "Automatic visa revalidation may"
+    ],
+    "needs_visa": false
+   }
+  },
+  {
+   "id": "change_of_status_f1_visa_now_h1b",
+   "profile": [
+    [
+     "status_or_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_valid_until",
+     "2028-09-30",
+     "I-797"
+    ],
+    [
+     "i94_admit_until",
+     "2028-09-30",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "need a new visa"
+    ],
+    "needs_visa": true,
+    "based_on": [
+     "your visa is for F-1"
+    ]
+   }
+  },
+  {
+   "id": "h1b_approval_ends_before_return",
+   "profile": [
+    [
+     "status_or_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_valid_until",
+     "2027-01-10",
+     "I-797"
+    ],
+    [
+     "i94_admit_until",
+     "2028-09-30",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "H-1B",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2028-09-30",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "I-797 approval ends"
+    ]
+   }
+  },
+  {
+   "id": "h1b_job_ended",
+   "profile": [
+    [
+     "status_or_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_valid_until",
+     "2028-09-30",
+     "I-797"
+    ],
+    [
+     "i94_admit_until",
+     "2028-09-30",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "H-1B",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2028-09-30",
+     "Visa"
+    ],
+    [
+     "entered_last_work_day",
+     "2026-12-15",
+     "Entered by you"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "referral": true
+   }
+  },
+  {
+   "id": "i485_no_advance_parole",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "answers": {
+    "pending_i485": true
+   },
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "cancel your green card application"
+    ],
+    "referral": true
+   }
+  },
+  {
+   "id": "i485_h1b_exception",
+   "profile": [
+    [
+     "status_or_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_class",
+     "H-1B",
+     "I-797"
+    ],
+    [
+     "i797_valid_until",
+     "2028-09-30",
+     "I-797"
+    ],
+    [
+     "i94_admit_until",
+     "2028-09-30",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "H-1B",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2028-09-30",
+     "Visa"
+    ]
+   ],
+   "answers": {
+    "pending_i485": true
+   },
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "cancel your green card application"
+    ],
+    "detail": [
+     "so it may apply to you"
+    ],
+    "referral": true
+   }
+  },
+  {
+   "id": "i485_with_advance_parole",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "answers": {
+    "pending_i485": true,
+    "advance_parole": true
+   },
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "no_stop": true,
+    "warn": [
+     "advance parole covers"
+    ],
+    "checklist": [
+     "advance parole document"
+    ],
+    "referral": false
+   }
+  },
+  {
+   "id": "c09_ead_means_pending_i485",
+   "profile": [
+    [
+     "status_or_class",
+     "H-4",
+     "I-797"
+    ],
+    [
+     "ead_category",
+     "C09",
+     "EAD"
+    ],
+    [
+     "ead_expiry",
+     "2028-01-01",
+     "EAD"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "cancel your green card application"
+    ],
+    "referral": true
+   }
+  },
+  {
+   "id": "lpr_200_days",
+   "profile": [
+    [
+     "status_or_class",
+     "Permanent Resident",
+     "Green card"
+    ],
+    [
+     "green_card_category",
+     "IR1",
+     "Green card"
+    ],
+    [
+     "green_card_resident_since",
+     "2020-03-01",
+     "Green card"
+    ],
+    [
+     "green_card_expiry",
+     "2030-03-01",
+     "Green card"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-07-24",
+    "destination": "India"
+   },
+   "expect": {
+    "warn": [
+     "More than 180 days"
+    ],
+    "no_stop": true,
+    "checklist": [
+     "green card"
+    ]
+   }
+  },
+  {
+   "id": "lpr_400_days",
+   "profile": [
+    [
+     "status_or_class",
+     "Permanent Resident",
+     "Green card"
+    ],
+    [
+     "green_card_category",
+     "IR1",
+     "Green card"
+    ],
+    [
+     "green_card_resident_since",
+     "2020-03-01",
+     "Green card"
+    ],
+    [
+     "green_card_expiry",
+     "2030-03-01",
+     "Green card"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2028-02-09",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "year or more"
+    ],
+    "referral": true
+   }
+  },
+  {
+   "id": "lpr_card_expires_during_trip",
+   "profile": [
+    [
+     "status_or_class",
+     "Permanent Resident",
+     "Green card"
+    ],
+    [
+     "green_card_category",
+     "IR1",
+     "Green card"
+    ],
+    [
+     "green_card_resident_since",
+     "2020-03-01",
+     "Green card"
+    ],
+    [
+     "green_card_expiry",
+     "2027-01-10",
+     "Green card"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "green card expires before"
+    ]
+   }
+  },
+  {
+   "id": "lpr_short_passport_no_six_month_warning",
+   "profile": [
+    [
+     "status_or_class",
+     "Permanent Resident",
+     "Green card"
+    ],
+    [
+     "green_card_category",
+     "IR1",
+     "Green card"
+    ],
+    [
+     "green_card_resident_since",
+     "2020-03-01",
+     "Green card"
+    ],
+    [
+     "green_card_expiry",
+     "2030-03-01",
+     "Green card"
+    ],
+    [
+     "passport_expiry",
+     "2027-03-01",
+     "Passport"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "no_warn": [
+     "six months"
+    ],
+    "no_stop": true
+   }
+  },
+  {
+   "id": "tps_steps_replaced_by_referral",
+   "profile": [
+    [
+     "status_or_class",
+     "TPS",
+     "EAD"
+    ],
+    [
+     "ead_category",
+     "A12",
+     "EAD"
+    ],
+    [
+     "ead_expiry",
+     "2028-01-01",
+     "EAD"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "referral": true,
+    "steps_hidden": true,
+    "without_rules": [
+     "TPS"
+    ]
+   }
+  },
+  {
+   "id": "risk_history_referral",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "answers": {
+    "risk_history": true
+   },
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "referral": true,
+    "steps_hidden": true
+   }
+  },
+  {
+   "id": "passport_expires_within_six_months",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2027-04-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "warn": [
+     "within six months"
+    ]
+   }
+  },
+  {
+   "id": "passport_expires_before_return",
+   "profile": [
+    [
+     "status_or_class",
+     "F-1",
+     "I-20"
+    ],
+    [
+     "i20_program_end",
+     "2028-05-15",
+     "I-20"
+    ],
+    [
+     "i94_admit_until",
+     "D/S",
+     "I-94"
+    ],
+    [
+     "passport_expiry",
+     "2027-01-10",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "F-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "stop": [
+     "passport expires"
+    ]
+   }
+  },
+  {
+   "id": "no_profile",
+   "profile": [],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "unavailable": [
+     "need a new visa"
+    ],
+    "referral": false
+   }
+  },
+  {
+   "id": "j1_has_no_travel_rules_yet",
+   "profile": [
+    [
+     "status_or_class",
+     "J-1",
+     "DS-2019"
+    ],
+    [
+     "ds2019_program_end",
+     "2028-01-01",
+     "DS-2019"
+    ],
+    [
+     "passport_expiry",
+     "2031-01-01",
+     "Passport"
+    ],
+    [
+     "visa_class",
+     "J-1",
+     "Visa"
+    ],
+    [
+     "visa_expiry",
+     "2029-01-01",
+     "Visa"
+    ]
+   ],
+   "trip": {
+    "leave_on": "2027-01-05",
+    "return_on": "2027-01-20",
+    "destination": "India"
+   },
+   "expect": {
+    "without_rules": [
+     "J-1"
+    ],
+    "no_stop": true
+   }
+  }
+ ]
+}

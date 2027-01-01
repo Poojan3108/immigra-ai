@@ -1,4 +1,4 @@
-"""Collects official bulk sources into source_documents, then updates the rule tracker.
+"""Collects official bulk sources into source_documents, then updates the rule tracker through the watcher.
 Run: python -m scripts.collect_sources
 
 Codified law is labeled in_effect, which doesn't show a court block. The rule tracker adds that (R1.3):
@@ -14,7 +14,7 @@ from datetime import UTC, date, datetime
 
 import httpx
 
-from app import federal_register, rule_tracker
+from app import federal_register, watch
 from app.db import admin_connection
 from app.federal_register import HEADERS
 from app.federal_register import get_politely as _get_politely
@@ -130,8 +130,14 @@ def main() -> int:
         print(f"Federal Register: {len(found)} pending documents", flush=True)
         # Replaced whole, so a rule that has taken effect can't stay labeled as pending.
         _save(found, replace_source="federal-register")
-    rule_tracker.save(documents)
-    return 0
+    # The tracker is refreshed through the watcher, so any stage change or new document since its last run is
+    # stored as a change for review. Saving the tracker directly would make those changes look already known.
+    summary = watch.run(fetch=lambda _today: documents)
+    if summary.ok:
+        print(f"rule tracker updated: {summary.changes_saved} new changes for review", flush=True)
+    else:
+        print(f"rule tracker not updated: {summary.error_type}", flush=True)
+    return 0 if summary.ok else 1
 
 
 if __name__ == "__main__":

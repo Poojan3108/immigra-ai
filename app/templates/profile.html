@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Your profile · Visa Assistant{% endblock %}
+{% block title %}Your profile · Immigra.ai{% endblock %}
 {% block content %}
 <h1>Your profile</h1>
 {% if saved %}<p role="status">Your details have been saved.</p>{% endif %}
+{% if removed %}<p role="status">Your {{ removed }} details have been removed.</p>{% endif %}
 {% if fields %}
 <dl>
   {% for field in fields %}
@@ -14,8 +15,8 @@
 <p>You haven't saved any details yet.</p>
 {% endif %}
 {% for source in sources %}
-<p><a href="/profile/edit?document_type={{ source | urlencode }}">Edit {{ source }} details</a></p>
+<p><a href="/profile/edit?document_type={{ source | urlencode }}">Edit {{ source }} details</a> · <a href="/profile/remove?document_type={{ source | urlencode }}">Remove this document</a></p>
 {% endfor %}
 <p><a href="/documents/upload">Upload a document</a></p>
-<p><a href="/account">Back to your account</a></p>
+<p><a href="/account">← Home</a></p>
 {% endblock %}

@@ -1,4 +1,4 @@
-# Visa Assistant
+# Immigra.ai: The Visa Assistant
 
 Plans and current status are in [docs/PROGRESS.md](docs/PROGRESS.md).
 

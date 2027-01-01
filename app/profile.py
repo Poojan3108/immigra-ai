@@ -56,6 +56,12 @@ def save_confirmed(user_id: str, document_type: str, values: dict[str, str], cle
             )
 
 
+def delete_document(user_id: str, document_type: str) -> None:
+    """Removes every detail saved from one type of document. Details the person typed in themselves stay."""
+    with user_transaction(user_id) as connection:
+        connection.execute("delete from public.profile_fields where source_document_type = %s", (document_type,))
+
+
 def job_periods(user_id: str) -> list[tuple[str, date, date | None]]:
     """The person's job dates as (id, start, end), with end None for a current job."""
     with user_transaction(user_id) as connection:

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Plan a trip abroad · Immigra.ai{% endblock %}
+{% macro source_line(source) %}{% if source %}<br><small>Source: {% if source.url %}<a href="{{ source.url }}" rel="noopener noreferrer">{{ source.citation }}</a>{% else %}{{ source.citation }}{% endif %}</small>{% for note in rule_warnings(source) %}<br><strong>Note:</strong> {{ note }}{% endfor %}{% for change in rule_updates(source) %}<br><strong>Official update:</strong> {{ change.document_title.rstrip(".") }} ({{ change.stage_label | lower }}), checked {{ readable(change.reviewed_at.date()) }}. It may change this step. <a href="/alerts?show=all">Read the update</a>{% endfor %}{% endif %}{% endmacro %}
+{% block content %}
+<h1>Plan a trip abroad</h1>
+<p>We check your trip against the details you confirmed and the official rules we have. This is information, not legal advice: ask your DSO or an immigration attorney before you book.</p>
+
+{% if errors %}
+<div class="error" role="alert">
+  <p>Please fix these and try again:</p>
+  <ul>{% for message in errors %}<li>{{ message }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% if saved %}<p role="status">Trip saved. We work out its plan again each time you open it, so it stays up to date.</p>{% endif %}
+
+<form method="post" action="/travel">
+  <label for="leave_on">Leave date</label>
+  <input id="leave_on" name="leave_on" type="date" required value="{{ trip.leave_on.isoformat() if trip else '' }}">
+  <label for="return_on">Return date</label>
+  <input id="return_on" name="return_on" type="date" required value="{{ trip.return_on.isoformat() if trip else '' }}">
+  <label for="destination">Where you're going (country)</label>
+  <input id="destination" name="destination" maxlength="80" value="{{ trip.destination if trip else '' }}">
+  <p class="hint">Only used to check whether a short trip to Canada, Mexico or a nearby island may not need a new visa.</p>
+  <label for="return_port">Where you'll come back in (optional)</label>
+  <input id="return_port" name="return_port" maxlength="80" value="{{ trip.return_port if trip else '' }}">
+
+  <p><strong>A few questions that change the plan.</strong> We don't save these answers, even if you save the trip.</p>
+  <label class="checkbox"><input type="checkbox" name="pending_i485" value="yes"{% if answers.pending_i485 %} checked{% endif %}> I have a pending green card application (Form I-485)</label>
+  <label class="checkbox"><input type="checkbox" name="advance_parole" value="yes"{% if answers.advance_parole %} checked{% endif %}> I have an approved advance parole document for this trip</label>
+  <label class="checkbox"><input type="checkbox" name="risk_history" value="yes"{% if answers.risk_history %} checked{% endif %}> I'm in removal proceedings, or have ever overstayed or been out of status</label>
+
+  <button type="submit" name="action" value="check">Check this trip</button>
+  <button type="submit" name="action" value="save">Check and save this trip</button>
+  <p class="hint">Saving keeps the dates, the country and the port, so you can come back to the plan. You can delete it anytime.</p>
+</form>
+
+{% if plan %}
+<h2>Your plan: {{ readable(plan.trip.leave_on) }} to {{ readable(plan.trip.return_on) }}</h2>
+<p>{{ plan.days_away }} day{{ "s" if plan.days_away != 1 }} away{% if plan.trip.destination %}, going to {{ plan.trip.destination }}{% endif %}.</p>
+{% if not has_profile %}
+<p>You haven't saved any details yet, so we can't check your documents. <a href="/documents/upload">Upload a document</a> to get a fuller plan.</p>
+{% endif %}
+
+{% if plan.referrals %}
+<div class="error" role="alert">
+  <p><strong>Talk to an immigration attorney{% if "F-1" in plan.statuses or "J-1" in plan.statuses %} or your DSO{% endif %} before you travel.</strong></p>
+  <ul>{% for reason in plan.referrals %}<li>{{ reason }}</li>{% endfor %}</ul>
+  {% if plan.steps_hidden %}<p>Because travel can be risky in your situation, we don't give step-by-step travel advice. The dates below may still help when you talk to them.</p>{% endif %}
+</div>
+{% endif %}
+
+{% if plan.items %}
+<h2>{% if plan.steps_hidden %}Dates to know{% else %}What we found{% endif %}</h2>
+<ol class="deadlines">
+  {% for item in plan.items if not (plan.steps_hidden and item.level in ("ok", "info")) %}
+  <li class="deadline">
+    {% if item.level == "stop" %}<span class="current">Needs attention</span>{% elif item.level == "warn" %}<span class="current">Check this</span>{% elif item.level == "ok" %}<span>Looks fine</span>{% endif %}
+    <br><strong>{{ item.label }}</strong>
+    <br>{{ item.detail }}
+    {% if item.based_on %}<br><small>Based on: {{ item.based_on }}</small>{% endif %}
+    {{ source_line(item.source) }}
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+{% if plan.needs_visa and not plan.steps_hidden %}
+<p>Consulate appointment wait times change often, and the State Department's site doesn't let us check them for you. <a href="{{ wait_times_url }}" rel="noopener noreferrer">See current wait times on travel.state.gov</a>.</p>
+{% endif %}
+
+{% if plan.during_trip %}
+<h2>Deadlines that fall during your trip</h2>
+<ul>
+  {% for item in plan.during_trip %}
+  <li><strong>{{ readable(item.due) }}</strong>: {{ item.label }}<br><small>{{ item.based_on }}. Source: {% if item.source.url %}<a href="{{ item.source.url }}" rel="noopener noreferrer">{{ item.source.citation }}</a>{% else %}{{ item.source.citation }}{% endif %}</small></li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if plan.checklist and not plan.steps_hidden %}
+<h2>Documents to carry</h2>
+<ul>
+  <li><strong>Your passport</strong>, valid on your return date</li>
+  {% for item in plan.checklist %}
+  <li><strong>{{ item.label }}</strong>: {{ item.detail }}{% if item.based_on %} ({{ item.based_on }}){% endif %}{{ source_line(item.source) }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if plan.unavailable %}
+<h2>What we couldn't check</h2>
+<ul>
+  {% for item in plan.unavailable %}
+  <li><strong>{{ item.label }}</strong>: {{ item.reason }}{{ source_line(item.source) }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if plan.statuses_without_rules %}
+<p>We don't have travel rules for {{ plan.statuses_without_rules | join(", ") }} yet, so only your document dates were checked. Other rules may apply to you.</p>
+{% endif %}
+
+<h2>Travel restrictions</h2>
+{% if restrictions %}
+<ul>{% for action in restrictions %}<li><a href="{{ action.url }}" rel="noopener noreferrer">{{ action.title }}</a> ({{ action.date }}). {{ action.scope }}</li>{% endfor %}</ul>
+{% endif %}
+<p>We don't watch the State Department's or CBP's announcements yet, so there may be restrictions we don't know about. <a href="{{ travel_page_url }}" rel="noopener noreferrer">Check travel.state.gov</a> before you go.</p>
+{% if plan_id %}
+<form method="post" action="/travel/delete">
+  <input type="hidden" name="id" value="{{ plan_id }}">
+  <button type="submit">Delete this saved trip</button>
+</form>
+{% endif %}
+{% endif %}
+
+{% if saved_plans %}
+<h2>Your saved trips</h2>
+<ul>
+  {% for id, saved_trip in saved_plans %}
+  <li><a href="/travel?plan={{ id }}">{{ readable(saved_trip.leave_on) }} to {{ readable(saved_trip.return_on) }}{% if saved_trip.destination %}, {{ saved_trip.destination }}{% endif %}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+<p><a href="/tracker">See your deadlines</a></p>
+<p><a href="/account">← Home</a></p>
+{% endblock %}

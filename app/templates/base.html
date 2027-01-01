@@ -4,33 +4,32 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:,">
-  <title>{% block title %}Visa Assistant{% endblock %}</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 26rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2933; }
-    label { display: block; margin-top: 1rem; font-weight: 600; }
-    input { width: 100%; box-sizing: border-box; padding: 0.6rem; margin-top: 0.25rem; font-size: 1rem; }
-    button { margin-top: 1.25rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
-    .error { background: #fdecea; color: #8a1c12; padding: 0.75rem; border-radius: 0.25rem; }
-    .current { margin: 0.25rem 0 0; font-size: 0.875rem; color: #8a1c12; }
-    select { width: 100%; padding: 0.6rem; margin-top: 0.25rem; font-size: 1rem; }
-    label.checkbox { font-weight: 400; }
-    label.checkbox input { width: auto; margin-right: 0.5rem; }
-    .hint { margin: 0.25rem 0 0; font-size: 0.875rem; color: #52606d; }
-    form.inline { display: inline; }
-    form.inline button { margin: 0 0 0 0.5rem; padding: 0.2rem 0.6rem; font-size: 0.875rem; }
-    .deadlines li { margin-bottom: 1rem; }
-    .deadline.passed { color: #52606d; }
-    .legal-notice { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #cbd2d9; font-size: 0.875rem; color: #52606d; }
-  </style>
+  <title>{% block title %}Immigra.ai: The Visa Assistant{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
   <script>
     // Lets the server count days from the person's own date. It holds a place name only, like America/Chicago.
     try { document.cookie = "tz=" + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone) + "; path=/; max-age=31536000; samesite=lax; secure"; } catch (e) {}
   </script>
 </head>
 <body>
-  {% block content %}{% endblock %}
+  {#- Pages for signed-in people set signed_in = true; links that need sign-in are hidden otherwise. #}
+  <header class="site-header">
+    {% if signed_in %}
+    <a class="brand" href="/account">Immigra.ai <small>The Visa Assistant</small></a>
+    <a class="me" href="/profile">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      Profile
+    </a>
+    {% else %}
+    <a class="brand" href="/login">Immigra.ai <small>The Visa Assistant</small></a>
+    {% endif %}
+  </header>
+  <main class="{% block main_class %}{% endblock %}">
+    {% block back %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
   <footer class="legal-notice">
-    Visa Assistant gives general information, not legal advice. For status violations, RFEs, denials or any contact with law enforcement, talk to your DSO or an immigration attorney.
+    Immigra.ai gives general information, not legal advice. For status violations, RFEs, denials or any contact with law enforcement, talk to your DSO or an immigration attorney.
   </footer>
 </body>
 </html>

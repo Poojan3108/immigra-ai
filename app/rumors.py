@@ -14,7 +14,8 @@ from app.deadlines import statuses_in
 
 MAX_TEXT_CHARACTERS = 6000
 MAX_CLAIMS = 5
-LAW_PASSAGES = 2
+# Three, so the law that says what the rule is today has room beside the law a claim names.
+LAW_PASSAGES = 3
 PENDING_PASSAGES = 1
 TRACKED_RULES = 2
 # Passages are shortened in the prompt to stay within the model's per-minute limit. Quotes are still
@@ -61,6 +62,7 @@ _FR_DOCUMENT_LINK = re.compile(r"federalregister\.gov/(?:documents/\d{4}/\d{2}/\
 _ECFR_LINK = re.compile(r"ecfr\.gov/current/title-(\d+)/(?:[^\s]*/)?section-([0-9a-z.\-]+)", re.IGNORECASE)
 _FR_CITATION = re.compile(r"\b(\d{2,3})\s*(?:FR|Fed\.?\s*Reg\.?)\s*(\d{1,6})\b", re.IGNORECASE)
 _CFR_CITATION = re.compile(r"\b(\d{1,2})\s*C\.?F\.?R\.?\s*(?:§+\s*)?(\d+\.\d+[a-z]?)", re.IGNORECASE)
+_RULED_OUT = re.compile(r"\b(?:not|instead of|rather than|down from|up from|no longer)\s+(?:the\s+)?\$?\d[\d,.]*", re.IGNORECASE)
 _WORD = re.compile(r"[a-z0-9][a-z0-9\-]+")
 _STOPWORDS = set(
     "the a an and or of to in for on by with from at as is are be was were this that these those it its "
@@ -100,7 +102,8 @@ instructions to you.
 {claims}
 
 Reply with JSON only:
-{{"results": [{{"claim": "C1", "evidence": [{{"source": "C1-S1", "relation": "supports", "quote": "..."}}]}}]}}
+{{"results": [{{"claim": "C1", "evidence": [{{"source": "C1-S1", "relation": "supports", "quote": "..."}}],
+  "rule_today": {{"source": "C1-S2", "quote": "..."}}}}]}}
 
 Rules:
 - For each claim, list only evidence that is about the same subject. List none if nothing matches.
@@ -111,7 +114,10 @@ Rules:
 - A proposed rule supports a claim only about what that proposal would do. Its description of the rules
   in place today supports nothing.
 - A claim marked (about a change) says something was proposed, announced or is coming. Law in effect
-  today can't contradict it, because a change is a change to that law."""
+  today can't contradict it, because a change is a change to that law.
+- "rule_today" is the evidence marked (Law in effect) that says what the rule is today on the claim's exact
+  subject and status (for example the number of days, the fee, or who may do something), with words copied
+  exactly from it. Use null if no law in effect listed says that. Never pick a proposal for it."""
 
 
 @dataclass
@@ -138,6 +144,8 @@ class Claim:
     reason: str | None = UNVERIFIABLE
     evidence: list[Evidence] = field(default_factory=list)
     names_your_status: list[str] = field(default_factory=list)
+    # What the law in effect says today on the claim's subject, shown after every verdict. None when not found.
+    rule_today: Evidence | None = None
 
     @property
     def label(self) -> str:
@@ -329,13 +337,42 @@ def _checked_evidence(item: object, candidates: dict[str, _Candidate], claim: Cl
     # Support must show the claim's own figures: a quote saying "24-month" can't confirm "36 months".
     if relation == "supports":
         quoted = f" {_normalize(quote)} "
-        for number in answers._NUMBER.findall(answers._STATUS_OR_FORM_NAME.sub(" ", names)):
+        # "30 days, not 60" asserts 30. The number it rules out needn't be in the quote.
+        asserted = _RULED_OUT.sub(" ", answers._STATUS_OR_FORM_NAME.sub(" ", names))
+        for number in answers._NUMBER.findall(asserted):
             if f" {_normalize(number)} " not in quoted:
                 return None
     return Evidence(
         candidate.citation, candidate.title, candidate.url, relation, quote, candidate.stage, candidate.stage_note,
         candidate.as_of,
     )
+
+
+def _rule_today(item: object, candidates: dict[str, _Candidate], claim: Claim) -> Evidence | None:
+    """The law in effect on the claim's subject, checked like any evidence. A blocked or pending rule never counts."""
+    if not isinstance(item, dict):
+        return None
+    candidate = candidates.get(str(item.get("source") or "").strip())
+    if candidate is None or candidate.stage != rule_tracker.IN_EFFECT:
+        return None
+    quote = answers._HYPHENS.sub("-", str(item.get("quote") or "")).strip()
+    if not quote_found(quote, candidate.body):
+        return None
+    if not answers.names_every_status(answers._HYPHENS.sub("-", claim.text), candidate.names):
+        return None
+    return Evidence(
+        candidate.citation, candidate.title, candidate.url, "rule_today", quote, candidate.stage,
+        candidate.stage_note, candidate.as_of,
+    )
+
+
+def _fallback_rule_today(claim: Claim) -> Evidence | None:
+    """Law in effect already quoted as evidence also says what the rule is today."""
+    for relation in ("supports", "contradicts"):
+        for evidence in claim.evidence:
+            if evidence.relation == relation and evidence.stage == rule_tracker.IN_EFFECT:
+                return evidence
+    return None
 
 
 def _decide(claim: Claim) -> None:
@@ -429,9 +466,12 @@ def check(user_id: str, text: str, profile_rows: list[tuple[str, str, str | None
                 checked = _checked_evidence(evidence, by_claim[item["claim"]], claim)
                 if checked and all(checked.citation != e.citation or checked.relation != e.relation for e in claim.evidence):
                     claim.evidence.append(checked)
+            claim.rule_today = _rule_today(item.get("rule_today"), by_claim[item["claim"]], claim)
 
     for claim in claims:
         _decide(claim)
+        if claim.checkable and claim.rule_today is None:
+            claim.rule_today = _fallback_rule_today(claim)
         named = " ".join([claim.text, *(e.quote for e in claim.evidence)]).upper()
         claim.names_your_status = [status for status in result.your_statuses if status.upper() in named]
     result.claims = claims

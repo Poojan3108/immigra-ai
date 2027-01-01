@@ -1,3 +1,4 @@
+import re
 from datetime import UTC, date, datetime
 
 import pytest
@@ -348,7 +349,7 @@ def test_rumor_page_shows_each_verdict_with_its_source_and_date(client, fake):
     page = client.post("/rumors", data={"text": FORWARD}).text
 
     assert "Confirmed and in effect" in page
-    assert "False or unverifiable" in page and "We couldn't verify this." in page
+    assert "False or unverifiable" in page and "Treat this as a rumor." in page
     assert "8 CFR 214.2" in page and "Source as of 2026-10-14" in page
     assert "Rule stages as of 2026-11-03" in page
 
@@ -457,3 +458,96 @@ def test_status_names_arent_treated_as_numbers_to_find(fake):
     fake["judge"] = _judge(("C1", [_evidence("C1-S1", "supports", "has 30 days to depart the United States")]))
 
     assert _check().claims[0].verdict == rumors.CONFIRMED
+
+
+def _judge_with_today(claim, evidence, rule_today):
+    return {"results": [{"claim": claim, "evidence": evidence, "rule_today": rule_today}]}
+
+
+def test_a_proposal_also_says_what_the_rule_is_today(fake):
+    fake["split"] = _claims(("OPT will cost money soon", "There will be a fee for OPT.", True), kind="change")
+    fake["judge"] = _judge_with_today(
+        "C1", [_evidence("C1-S2", "supports", PENDING_QUOTE)], {"source": "C1-S1", "quote": LAW_QUOTE},
+    )
+
+    claim, = _check("OPT will cost money soon").claims
+
+    assert claim.verdict == rumors.PROPOSED
+    assert claim.rule_today.citation == "8 CFR 214.2" and claim.rule_today.quote == LAW_QUOTE
+
+
+def test_the_rule_today_never_comes_from_a_proposal(fake):
+    fake["split"] = _claims(("OPT will cost money soon", "There will be a fee for OPT.", True), kind="change")
+    fake["judge"] = _judge_with_today(
+        "C1", [_evidence("C1-S2", "supports", PENDING_QUOTE)], {"source": "C1-S2", "quote": PENDING_QUOTE},
+    )
+
+    claim, = _check("OPT will cost money soon").claims
+
+    assert claim.rule_today is None
+
+
+def test_the_rule_today_needs_a_real_quote(fake):
+    fake["split"] = _claims(ONE_CLAIM)
+    fake["judge"] = _judge_with_today("C1", [], {"source": "C1-S1", "quote": "students get 60 days to depart the United States"})
+
+    claim, = _check().claims
+
+    assert claim.verdict == rumors.FALSE_OR_UNVERIFIABLE and claim.rule_today is None
+
+
+def test_the_rule_today_must_be_about_the_claims_status(fake):
+    fake["law"] = [search.Passage("22 CFR 62.1", "Exchange visitors", "https://x", "in_effect", date(2026, 10, 14),
+                                  "A J-1 exchange visitor has 30 days to depart the United States after the program.", 1.0)]
+    fake["split"] = _claims(ONE_CLAIM)
+    fake["judge"] = _judge_with_today("C1", [], {"source": "C1-S1", "quote": "has 30 days to depart the United States"})
+
+    claim, = _check().claims
+
+    assert claim.rule_today is None
+
+
+def test_supporting_law_in_effect_is_the_rule_today_when_none_is_named(fake):
+    fake["split"] = _claims(ONE_CLAIM)
+    fake["judge"] = _judge(("C1", [_evidence("C1-S1", "supports", LAW_QUOTE)]))
+
+    claim, = _check().claims
+
+    assert claim.verdict == rumors.CONFIRMED and claim.rule_today.quote == LAW_QUOTE
+
+
+def test_page_ends_each_claim_with_the_rule_today_or_says_it_wasnt_found(client, fake):
+    fake["split"] = _claims(ONE_CLAIM, ("OPT will cost money soon", "There will be a fee for OPT.", True))
+    fake["judge"] = {"results": [
+        {"claim": "C1", "evidence": [], "rule_today": {"source": "C1-S1", "quote": LAW_QUOTE}},
+        {"claim": "C2", "evidence": [], "rule_today": None},
+    ]}
+
+    page = re.sub(r"\s+", " ", client.post("/rumors", data={"text": FORWARD}).text)
+
+    assert page.count("The rule today") == 2
+    assert f'"{LAW_QUOTE}"' in page
+    assert "We couldn&#39;t find the law that covers this" in page or "We couldn't find the law that covers this" in page
+
+
+@pytest.mark.parametrize("claim_text", [
+    "F-1 students now get 30 days to leave after graduation, not 60 days.",
+    "F-1 students get 30 days instead of 60 to leave after graduation.",
+    "F-1 students now get 30 days to depart, down from 60.",
+])
+def test_a_number_the_claim_rules_out_neednt_be_quoted(fake, claim_text):
+    fake["split"] = _claims((ONE_CLAIM[0], claim_text, True))
+    fake["judge"] = _judge(("C1", [_evidence("C1-S1", "supports", LAW_QUOTE)]))
+
+    claim, = _check().claims
+
+    assert claim.verdict == rumors.CONFIRMED
+
+
+def test_every_asserted_number_must_still_be_quoted(fake):
+    fake["split"] = _claims((ONE_CLAIM[0], "F-1 students get 30 days and a 60 day extension to leave.", True))
+    fake["judge"] = _judge(("C1", [_evidence("C1-S1", "supports", LAW_QUOTE)]))
+
+    claim, = _check().claims
+
+    assert claim.verdict == rumors.FALSE_OR_UNVERIFIABLE

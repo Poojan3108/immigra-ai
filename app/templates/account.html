@@ -1,16 +1,37 @@
 {% extends "base.html" %}
-{% block title %}Your account · Visa Assistant{% endblock %}
+{% set signed_in = true %}
+{% block title %}Home · Immigra.ai{% endblock %}
+{% block main_class %}wide{% endblock %}
 {% block content %}
-<h1>Your account</h1>
-<p>Logged in as {{ email }}</p>
-<p><a href="/ask">Ask a question</a></p>
-<p><a href="/rumors">Check a rumor</a></p>
-<p><a href="/tracker">See your deadlines</a></p>
-<p><a href="/alerts">Official updates</a></p>
-<p><a href="/profile">View your profile</a></p>
-<p><a href="/documents/upload">Upload a document</a></p>
-<form method="post" action="/logout">
-  <button type="submit">Log out</button>
-</form>
-<p><a href="/account/delete">Delete my account and data</a></p>
+<div class="hero">
+  <h1>What would you like to do?</h1>
+  <p>Your dates, questions and documents in one place.</p>
+</div>
+
+<nav aria-label="Features">
+  <div class="grid r1">
+    <a class="box" href="/documents/upload"><i aria-hidden="true">📄</i><b>Upload a document</b><span>Read your details, then you confirm them</span></a>
+    <a class="box" href="/travel"><i aria-hidden="true">✈️</i><b>Plan a trip</b><span>Check your trip before you book</span></a>
+    <a class="box" href="/tracker"><i aria-hidden="true">📅</i><b>Deadlines</b><span>Dates worked out from your documents</span></a>
+    <a class="box" href="#account"><i aria-hidden="true">⚙️</i><b>Account</b><span>Log out or delete your account</span></a>
+  </div>
+  <div class="grid r2">
+    <a class="box" href="/ask"><i aria-hidden="true">💬</i><b>Ask a question</b><span>Answers that cite official sources</span></a>
+    <a class="box" href="/rumors"><i aria-hidden="true">🔎</i><b>Check a rumor</b><span>See what the official rules say</span></a>
+    <a class="box" href="/alerts"><i aria-hidden="true">📢</i><b>Official updates</b><span>Reviewed changes to the rules</span></a>
+  </div>
+</nav>
+
+<section id="account" class="account-section">
+  <h2>Your account</h2>
+  <div class="card">
+    <p>Logged in as {{ email }}</p>
+    <form method="post" action="/logout">
+      <button type="submit">Log out</button>
+    </form>
+  </div>
+  <div class="card">
+    <p><a class="red" href="/account/delete">Delete my account and data</a></p>
+  </div>
+</section>
 {% endblock %}

@@ -1,0 +1,97 @@
+{
+  "checked_on": "2026-12-28",
+  "checked_against": "eCFR text up to date as of 2026-12-22, and the US Code on govinfo",
+  "rules": {
+    "passport_six_months": {
+      "months": 6,
+      "citation": "8 U.S.C. 1182(a)(7)(B)(i)(I)",
+      "url": "https://www.govinfo.gov/link/uscode/8/1182?link-type=html",
+      "text": "The law asks visitors and other nonimmigrants for a passport valid at least six months past the end of the stay they're given. Some countries' passports are treated as valid for six months beyond their expiry by agreement; we can't check that list, so check with your country's embassy."
+    },
+    "visa_needed": {
+      "citation": "8 U.S.C. 1182(a)(7)(B)(i)(II)",
+      "url": "https://www.govinfo.gov/link/uscode/8/1182?link-type=html",
+      "text": "A nonimmigrant needs a valid visa when applying to come back in, unless their nationality or status is exempt."
+    },
+    "visa_in_old_passport": {
+      "citation": "22 CFR 41.112(b)(3)",
+      "url": "https://www.ecfr.gov/current/title-22/section-41.112#p-41.112(b)(3)",
+      "text": "An unexpired visa in an expired passport still counts, if you also carry a valid passport from your country."
+    },
+    "revalidation": {
+      "max_days": 30,
+      "contiguous": ["canada", "mexico"],
+      "adjacent_islands": [
+        "saint pierre", "miquelon", "dominican republic", "haiti", "bermuda", "bahamas", "the bahamas",
+        "barbados", "jamaica", "trinidad", "trinidad and tobago", "martinique", "antigua and barbuda",
+        "saint kitts and nevis", "dominica", "saint lucia", "saint vincent and the grenadines", "grenada",
+        "guadeloupe", "aruba", "curacao", "sint maarten", "bonaire", "cayman islands", "turks and caicos islands",
+        "british virgin islands", "anguilla", "montserrat"
+      ],
+      "excluded_islands": ["cuba"],
+      "citation": "22 CFR 41.112(d)",
+      "url": "https://www.ecfr.gov/current/title-22/section-41.112#p-41.112(d)",
+      "islands_citation": "8 U.S.C. 1101(b)(5)",
+      "islands_url": "https://www.govinfo.gov/link/uscode/8/1101?link-type=html",
+      "cannot_check": [
+        "You have kept your status and mean to resume it",
+        "You don't apply for a new visa while you're away",
+        "You don't need a special permission to be admitted (INA 212(d)(3))",
+        "You aren't a national of a country the State Department names as supporting terrorism"
+      ]
+    },
+    "f1_absence": {
+      "months": 5,
+      "citation": "8 CFR 214.2(f)(4)",
+      "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(4)",
+      "text": "The rule for F-1 re-entry covers a temporary absence of five months or less."
+    },
+    "f1_reentry_signature": {
+      "citation": "8 CFR 214.2(f)(4)(i)",
+      "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(4)",
+      "text": "Bring a current I-20 endorsed by your DSO for re-entry. If your program details changed (new major, transfer, higher level), you need an updated I-20 instead."
+    },
+    "opt_reentry": {
+      "months": 6,
+      "citation": "8 CFR 214.2(f)(13)(ii)",
+      "url": "https://www.ecfr.gov/current/title-8/section-214.2#p-214.2(f)(13)(ii)",
+      "text": "To come back and keep working on post-completion OPT, you need an unexpired EAD and an I-20 endorsed for re-entry by your DSO within the last six months."
+    },
+    "lpr_180_days": {
+      "days": 180,
+      "citation": "8 U.S.C. 1101(a)(13)(C)(ii)",
+      "url": "https://www.govinfo.gov/link/uscode/8/1101?link-type=html",
+      "text": "A permanent resident who has been away for a continuous period of more than 180 days is treated as seeking admission again when they come back."
+    },
+    "lpr_one_year": {
+      "months": 12,
+      "citation": "8 CFR 211.1(a)(2)",
+      "url": "https://www.ecfr.gov/current/title-8/section-211.1#p-211.1(a)(2)",
+      "text": "A green card works for coming back only after a temporary absence of less than 1 year. For longer, the regulation lists other documents, such as a reentry permit (8 CFR 211.1(a)(3))."
+    },
+    "reentry_permit": {
+      "citation": "8 CFR 223.2(b)(1)",
+      "url": "https://www.ecfr.gov/current/title-8/section-223.2#p-223.2(b)(1)",
+      "text": "You must apply for a reentry permit while you're in the United States."
+    },
+    "green_card_valid": {
+      "citation": "8 CFR 211.1(a)(2)",
+      "url": "https://www.ecfr.gov/current/title-8/section-211.1#p-211.1(a)(2)",
+      "text": "Coming back on a green card needs a valid, unexpired card. A conditional resident with an expired card may use it with a filing receipt for Form I-751 or I-829 issued within the last 6 months (8 CFR 211.1(a)(5))."
+    },
+    "i485_abandonment": {
+      "citation": "8 CFR 245.2(a)(4)(ii)",
+      "url": "https://www.ecfr.gov/current/title-8/section-245.2#p-245.2(a)(4)(ii)",
+      "text": "Leaving the United States while your green card application (I-485) is pending counts as abandoning it, unless you were granted advance parole beforehand and are inspected and paroled when you return.",
+      "exception": "There's an exception for people in lawful H-1 or L-1 status who come back to the same employer with a valid H or L visa, and for their H-4 or L-2 family members, and for K-3, K-4 and V status (8 CFR 245.2(a)(4)(ii)(C) and (D)).",
+      "exception_statuses": ["H-1B", "H-1B1", "L-1", "L-1A", "L-1B", "H-4", "L-2", "K-3", "K-4", "V-1", "V-2", "V-3"]
+    },
+    "advance_parole": {
+      "citation": "8 CFR 245.2(a)(4)(ii)(B)",
+      "url": "https://www.ecfr.gov/current/title-8/section-245.2#p-245.2(a)(4)(ii)",
+      "text": "Carry your advance parole document and make sure you are inspected and paroled when you come back. If the green card application is later denied, you'll be treated as an applicant for admission."
+    }
+  },
+  "wait_times_url": "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/wait-times.html",
+  "travel_page_url": "https://travel.state.gov/content/travel/en/us-visas.html"
+}

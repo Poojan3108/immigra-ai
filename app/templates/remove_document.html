@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Remove a document · Immigra.ai{% endblock %}
+{% block content %}
+<h1>Remove your {{ document_type }}?</h1>
+<p>This deletes the {{ count }} detail{{ "s" if count != 1 }} saved from your {{ document_type }}. Your deadlines and travel plans will stop using them. This can't be undone, but you can upload the document again anytime.</p>
+<p>Details from your other documents, and dates you typed in yourself, stay as they are.</p>
+<form method="post" action="/profile/remove">
+  <input type="hidden" name="document_type" value="{{ document_type }}">
+  <button type="submit">Yes, remove my {{ document_type }}</button>
+</form>
+<p><a href="/profile">Cancel</a></p>
+{% endblock %}

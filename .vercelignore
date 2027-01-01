@@ -1,0 +1,10 @@
+# Only the app, its rules data and requirements are deployed.
+.venv/
+tests/
+docs/
+design/
+scripts/
+db/
+*.md
+.env
+.env.*

@@ -109,6 +109,20 @@ Features 5, 6 and 4, built in that order, after Breakdown 1 is complete.
 | V1.9 | Build the plan screen, with leave and return steps | A plan can be saved and is rechecked if rules change |
 | V1.10 | Test with realistic trip scenarios | Results are reviewed by a qualified person |
 
+### How it's built (2026-12-28, D28 to D31 in PROGRESS)
+
+- **No model in the plan.** Like the tracker, every step, date and risk comes from code and `data/travel_rules.json`. Each rule holds its statuses, the condition that triggers it, its citation and link. A plan costs no Groq calls. A "ask about this trip" link can hand the trip to Q&A, which cites as usual.
+- **Sources:** travel.state.gov, CBP and USCIS pages refuse scripts (D19), so rules rest on stored regulations and the US Code: 22 CFR 41.112 (revalidation), 8 CFR 214.2(f)(13) (F-1 re-entry), 8 CFR 245.2(a)(4)(ii) (pending I-485 and travel), 8 CFR 223 and 212.5(f) (reentry permits, refugee travel documents, advance parole), 8 CFR 211.1(a)(2) and 8 U.S.C. 1101(a)(13)(C) (permanent residents' trips), 8 U.S.C. 1182(a)(7)(B) and (a)(9)(B) (passport validity, unlawful presence). Each is a pointer to check against the stored text before it's used. A step with no stored source isn't shown; the plan says what it couldn't check instead.
+- **Trip input (V1.1):** leave date, return date, destination country (only used for revalidation and travel restrictions), return port if known. Dates use the tracker's engine and the person's time zone.
+- **Document checks (V1.6):** every confirmed end date (passport, visa, I-94, I-20, DS-2019, EAD, I-797, green card) is compared with the return date. Expiring before return is urgent; within the period a rule names after return is a warning. Tracker deadlines that fall during the trip are listed too, so the trip and the tracker never disagree.
+- **New visa stamp (V1.3):** needed when the visa is expired or its class differs from the current status on the return date, unless automatic revalidation may apply (destination Canada, Mexico or adjacent islands, trip under 30 days, other conditions from 22 CFR 41.112(d)). Revalidation is shown as "may apply", with its conditions listed, never as a promise. Adjacent islands follow 8 U.S.C. 1101(b)(5): the islands it names, plus the British, French and Dutch Caribbean territories it covers by description, never Cuba.
+- **Status rules (V1.2, V1.5):** F-1 (travel signature on the return date, and on OPT a valid EAD), H-1B (I-797 valid on return, a job-end date before return is a risk), permanent residents (trip day count against 180 days and 1 year), pending I-485 (advance parole). Each risk names the profile fact that triggered it. Other statuses get document checks only, with a note that more rules may apply.
+- **Referrals (V1.8):** always shown, and steps replaced by a referral, for pending I-485 without advance parole (unless the rule's H or L exception is confirmed), asylum applicants and asylees, refugees going to their home country, TPS, DACA, parolees, anyone with no current status or a past overstay, and anyone in proceedings.
+- **Wait times (V1.4):** travel.state.gov refuses scripts, so no number is shown: the plan links to the State Department's wait-time page and says it couldn't check it (D29).
+- **Restrictions (V1.7):** presidential proclamations and court orders already in the rule tracker, with their stage labels. Nothing enters the tracker without review (D23).
+- **Saving and rechecking (V1.9):** a plan is saved only when the person saves it, with its dates, destination and return port (D28), private to its owner and deleted with the account. The answers to the risk questions (pending I-485, advance parole, proceedings or overstay) are never stored, so they're asked again each time. A saved plan is worked out again each time it opens, and approved changes to its rules are noted beside the steps they touch, as the tracker does (A1.11).
+- **Testing (V1.10):** `tests/travel_scenarios.json`, about 20 trips across statuses, each with the expected steps, risks and referral, run in unit tests. Review by a qualified person waits on D7.
+
 **Points to verify against primary sources:**
 - Automatic visa revalidation rules
 - Rules on where a visa can be applied for, including third-country stamping
@@ -126,6 +140,10 @@ Features 5, 6 and 4, built in that order, after Breakdown 1 is complete.
 | D9 | Who reviews high-impact alerts | Name a person or service before alerts launch |
 | D10 | Which alert channels to offer | Email and in-app first |
 | D11 | Which countries the travel planner covers at launch | Start with the most common destinations among users, and say "not found" for the rest |
+| D28 | Whether travel plans are saved | Decided: the full trip, when the person saves it. See PROGRESS |
+| D29 | Consulate wait times (V1.4) | Decided: a link, no number. See PROGRESS |
+| D30 | Which statuses get travel rules first | Decided: F-1, H-1B, permanent residents, pending I-485. See PROGRESS |
+| D31 | Countries (replaces D11) | Decided: the same checks everywhere. See PROGRESS |
 | D23 | How court orders and presidential actions enter the rule tracker | Decided: from a reviewed file only. See PROGRESS |
 | D24 | Whether the rumor checker opens pasted links | Decided: official links only, matched to stored sources. See PROGRESS |
 | D25 | Where court opinions come from | Decided: govinfo USCOURTS with a free key. See PROGRESS |

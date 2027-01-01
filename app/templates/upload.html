@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Upload a document · Visa Assistant{% endblock %}
+{% block title %}Upload a document · Immigra.ai{% endblock %}
 {% block content %}
 <h1>Upload a document</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
@@ -23,7 +23,7 @@
   <button type="submit">Upload</button>
 </form>
 <p id="upload-status" role="status"></p>
-<p><a href="/account">Back to your account</a></p>
+<p><a href="/account">← Home</a></p>
 <script>
   // Vercel limits uploads, so large photos are shrunk in the browser before sending.
   const MAX_BYTES = {{ max_file_bytes }};

@@ -4,15 +4,17 @@ import uuid
 from datetime import date
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import PlainTextResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.datastructures import UploadFile
 from starlette.formparsers import MultiPartParser
 
-from app import ai, alerts, answers, auth, dates, deadlines, document_reader, profile, reminders, rule_tracker, rumors, uploads, watch
+from app import ai, alerts, answers, auth, dates, deadlines, document_reader, profile, reminders, rule_tracker, rumors, travel, uploads, watch
 from app.config import settings
 from app.db import user_transaction
 from app.document_fields import (
@@ -40,8 +42,9 @@ MIN_PASSWORD_LENGTH = 12
 
 UNAVAILABLE_MESSAGE = "We couldn't reach the login service. Please try again in a few minutes."
 
-app = FastAPI(title="Visa Assistant")
+app = FastAPI(title="Immigra.ai: The Visa Assistant")
 templates = Jinja2Templates(directory=Path(__file__).parent / "templates")
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 
 class LoginRequired(Exception):
@@ -313,8 +316,26 @@ def edit_profile(request: Request, user: CurrentUser, document_type: str = "") -
     return review_page(request, document_type, values, {}, editing=True)
 
 
+@app.get("/profile/remove")
+def remove_document_page(request: Request, user: CurrentUser, document_type: str = "") -> Response:
+    if document_type not in document_reader.DOCUMENT_TYPES:
+        return RedirectResponse("/profile", status_code=303)
+    count = len(profile.current_fields(user.id, document_type))
+    return templates.TemplateResponse(request, "remove_document.html", {"document_type": document_type, "count": count})
+
+
+@app.post("/profile/remove")
+async def remove_document(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    document_type = form.get("document_type")
+    if document_type not in document_reader.DOCUMENT_TYPES:
+        return RedirectResponse("/profile", status_code=303)
+    await run_in_threadpool(profile.delete_document, user.id, document_type)
+    return RedirectResponse(f"/profile?removed={quote(document_type)}", status_code=303)
+
+
 @app.get("/profile")
-def view_profile(request: Request, user: CurrentUser, saved: bool = False) -> Response:
+def view_profile(request: Request, user: CurrentUser, saved: bool = False, removed: str = "") -> Response:
     rows = profile.saved_rows(user.id)
     differing = profile.differing_keys(rows)
     fields = [
@@ -328,7 +349,10 @@ def view_profile(request: Request, user: CurrentUser, saved: bool = False) -> Re
         for key, value, source in rows
     ]
     sources = sorted({source for _, _, source in rows if source in document_reader.DOCUMENT_TYPES})
-    return templates.TemplateResponse(request, "profile.html", {"fields": fields, "sources": sources, "saved": saved})
+    removed = removed if removed in document_reader.DOCUMENT_TYPES else ""
+    return templates.TemplateResponse(
+        request, "profile.html", {"fields": fields, "sources": sources, "saved": saved, "removed": removed}
+    )
 
 
 @app.get("/ask")
@@ -412,6 +436,84 @@ async def save_reminders(request: Request, user: CurrentUser) -> Response:
     zone = dates.time_zone(request.cookies.get(TIME_ZONE_COOKIE)).key
     await run_in_threadpool(profile.set_reminders, user.id, enabled, zone)
     return RedirectResponse("/tracker?reminders_saved=1", status_code=303)
+
+
+def travel_page(
+    request: Request, user_id: str, trip: travel.Trip | None = None, answers_given: travel.Answers | None = None,
+    errors: list[str] = (), status_code: int = 200, plan_id: str = "", saved: bool = False,
+) -> Response:
+    """The travel planner (Feature 4): the form, saved trips, and a plan when a trip is given."""
+    today = person_today(request)
+    context = {
+        "saved_plans": travel.saved_plans(user_id), "trip": trip, "answers": answers_given or travel.Answers(),
+        "errors": list(errors), "plan_id": plan_id, "saved": saved, "readable": dates.readable, "today": today,
+        "wait_times_url": travel.wait_times_url(), "travel_page_url": travel.travel_page_url(),
+        "restrictions": travel.travel_restrictions(), "plan": None,
+    }
+    if trip and not errors:
+        rows = profile.saved_rows(user_id)
+        jobs = profile.job_periods(user_id)
+        plan = travel.plan_trip(rows, trip, answers_given or travel.Answers(), today, [(s, e) for _, s, e in jobs])
+        rules = rule_tracker.load(user_id)
+        # A saved plan is worked out again each time, with approved changes noted beside the steps they touch (V1.9).
+        context.update({
+            "plan": plan, "has_profile": bool(rows),
+            "rule_warnings": lambda source: rule_tracker.warnings(rules, [source.citation, source.rule], today) if source else [],
+            "rule_updates": alerts.deadline_updates(alerts.approved_changes(user_id), rules, today),
+        })
+    return templates.TemplateResponse(request, "travel.html", context, status_code=status_code)
+
+
+def _trip_from_form(form, errors: list[str]) -> tuple[travel.Trip | None, travel.Answers]:
+    leave = _form_date(form, "leave_on", "The leave date", errors)
+    back = _form_date(form, "return_on", "The return date", errors)
+    if not errors and (leave is None or back is None):
+        errors.append("Enter both the leave date and the return date.")
+    answers_given = travel.Answers(
+        pending_i485=form.get("pending_i485") == "yes",
+        advance_parole=form.get("advance_parole") == "yes",
+        risk_history=form.get("risk_history") == "yes",
+    )
+    if errors:
+        return None, answers_given
+    trip = travel.Trip(leave, back, str(form.get("destination") or "").strip(), str(form.get("return_port") or "").strip())
+    return trip, answers_given
+
+
+@app.get("/travel")
+def travel_planner(request: Request, user: CurrentUser, plan: str = "", saved: bool = False) -> Response:
+    trip = None
+    if plan:
+        trip = next((t for plan_id, t in travel.saved_plans(user.id) if plan_id == plan), None)
+        if trip is None:
+            return travel_page(request, user.id, errors=["That saved trip wasn't found."], status_code=404)
+    return travel_page(request, user.id, trip, plan_id=plan if trip else "", saved=saved)
+
+
+@app.post("/travel")
+async def plan_travel(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    errors: list[str] = []
+    trip, answers_given = _trip_from_form(form, errors)
+    if trip:
+        errors += travel.check_trip(trip, person_today(request))
+    if errors:
+        return await run_in_threadpool(travel_page, request, user.id, None, answers_given, errors, 400)
+    if form.get("action") == "save":
+        plan_id = await run_in_threadpool(travel.save_plan, user.id, trip)
+        return RedirectResponse(f"/travel?plan={plan_id}&saved=1", status_code=303)
+    return await run_in_threadpool(travel_page, request, user.id, trip, answers_given)
+
+
+@app.post("/travel/delete")
+async def delete_travel_plan(request: Request, user: CurrentUser) -> Response:
+    form = await request.form()
+    try:
+        plan_id = str(uuid.UUID(str(form.get("id") or "")))
+    except ValueError:
+        return travel_page(request, user.id, errors=["That saved trip wasn't found."], status_code=400)
+    await run_in_threadpool(travel.delete_plan, user.id, plan_id)
+    return RedirectResponse("/travel", status_code=303)
 
 
 @app.get("/alerts")

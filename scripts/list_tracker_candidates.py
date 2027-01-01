@@ -59,8 +59,12 @@ def presidential_documents(client: httpx.Client, since: str) -> list[dict]:
 
 
 def title_phrase(title: str) -> str:
-    """The start of a rule's title, which an opinion about the rule quotes. Long enough to be specific."""
-    words = re.split(r"[;:]", title)[0].replace('"', "").split()
+    """The start of a rule's title, which an opinion about the rule quotes. Long enough to be specific.
+
+    A one-word label before a colon, as in "Visas: Visa Bond Pilot Program", is skipped: searching for "Visas"
+    alone matches almost every immigration case."""
+    parts = [part.replace('"', "").split() for part in re.split(r"[;:]", title)]
+    words = next((part for part in parts if len(part) > 1), parts[0])
     return " ".join(words[:TITLE_WORDS])
 
 
@@ -110,6 +114,7 @@ def main() -> int:
         print(f"\n== Court opinions naming a tracked rule ({min(limit, len(searchable))} of {len(searchable)} rules searched) ==")
         if key == "DEMO_KEY":
             print("GOVINFO_API_KEY isn't set, so the shared test key is used and only a few rules are searched.")
+        shown: set[tuple[str, str]] = set()
         for rule in searchable[:limit]:
             phrase = title_phrase(rule.title)
             published = min(d.published_on for d in rule.documents).isoformat()
@@ -120,7 +125,8 @@ def main() -> int:
                 break
             for opinion in opinions:
                 link = f"https://www.govinfo.gov/app/details/{opinion['packageId']}"
-                if link not in urls:
+                if link not in urls and (rule.id, link) not in shown:
+                    shown.add((rule.id, link))
                     print(f"- {rule.id} ({rule.title[:60]}): {opinion.get('dateIssued')} {opinion.get('title')}\n  {link}")
             time.sleep(SECONDS_BETWEEN_SEARCHES)
     return 0

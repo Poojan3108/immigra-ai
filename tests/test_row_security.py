@@ -239,3 +239,53 @@ def test_alert_settings_are_private_and_keep_when_email_started(users):
     with pytest.raises(psycopg.errors.InsufficientPrivilege):
         with user_transaction(other) as connection:
             connection.execute("update public.alerts_sent set sent_at = now()")
+
+
+def test_travel_plans_are_private_to_their_owner(users):
+    from datetime import date
+
+    from app import travel
+
+    owner, other = users
+    trip = travel.Trip(date(2027, 1, 5), date(2027, 1, 20), "Canada", "Buffalo")
+    plan_id = travel.save_plan(owner, trip)
+
+    assert travel.saved_plans(owner) == [(plan_id, trip)]
+    assert travel.save_plan(owner, trip) == plan_id, "saving the same trip twice should keep one copy"
+    assert travel.saved_plans(other) == []
+    other_id = travel.save_plan(other, trip)
+    assert other_id != plan_id, "another person's identical trip is their own"
+    travel.delete_plan(other, other_id)
+    travel.delete_plan(other, plan_id)
+    assert len(travel.saved_plans(owner)) == 1
+    travel.delete_plan(owner, plan_id)
+    assert travel.saved_plans(owner) == []
+
+
+def test_travel_plans_go_when_the_user_is_deleted():
+    from datetime import date
+
+    from app import travel
+
+    user_id = _create_user()
+    travel.save_plan(user_id, travel.Trip(date(2027, 1, 5), date(2027, 1, 20)))
+    _delete_user(user_id)
+
+    with admin_connection() as connection:
+        left = connection.execute("select count(*) from public.travel_plans where user_id = %s", (user_id,)).fetchone()
+    assert left == (0,)
+
+
+def test_removing_a_document_touches_only_the_owners_rows_of_that_type(users):
+    from app import profile
+
+    owner, other = users
+    profile.save_confirmed(owner, "Passport", {"passport_expiry": "2031-02-03"})
+    profile.save_confirmed(owner, "I-20", {"i20_program_end": "2027-05-15"})
+
+    profile.delete_document(other, "Passport")
+    assert profile.current_fields(owner, "Passport") == {"passport_expiry": "2031-02-03"}
+
+    profile.delete_document(owner, "Passport")
+    assert profile.current_fields(owner, "Passport") == {}
+    assert profile.current_fields(owner, "I-20") == {"i20_program_end": "2027-05-15"}

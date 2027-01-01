@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Check a rumor · Visa Assistant{% endblock %}
+{% block title %}Check a rumor · Immigra.ai{% endblock %}
 {% block content %}
 <h1>Check a rumor</h1>
 {% if result %}
@@ -17,15 +17,15 @@
   {% if claim.original != claim.text %}<p><small>In your text: "{{ claim.original }}"</small></p>{% endif %}
   <p>
   {% if claim.reason == "not_a_rule" %}This isn't a claim about a rule, fee, deadline or policy, so it can't be checked against official rules. It may be an opinion, a prediction or a report of events.
-  {% elif claim.reason == "false" %}<strong>Official sources say otherwise.</strong> The law in effect says something different, quoted below, and we found no proposed, announced or blocked rule that would make the claim true.
-  {% elif claim.reason == "withdrawn" %}This was proposed, but the proposal has since been withdrawn.
+  {% elif claim.reason == "false" %}<strong>This isn't the rule.</strong> The law in effect says something different, and we found no proposed, announced or blocked rule that would make the claim true.
+  {% elif claim.reason == "withdrawn" %}<strong>This won't happen as described.</strong> It was proposed, but the proposal has since been withdrawn.
   {% elif claim.reason == "unclear" %}We found an official rule on this, but we can't tell what stage it's at right now. See the note below.
-  {% elif claim.reason == "unverifiable" %}<strong>We couldn't verify this.</strong> We found no official text that confirms or contradicts it. That doesn't make it true or false: it may have been announced on an agency website we can't check, or it may be made up. Wait for an official source before acting on it.
-  {% elif claim.verdict == "confirmed" %}Official text supports this, and it's in effect now.
-  {% elif claim.verdict == "final_not_effective" %}A final rule says this, but it hasn't taken effect yet.
-  {% elif claim.verdict == "proposed" %}This has only been proposed. It isn't law and may change or never happen.
-  {% elif claim.verdict == "blocked" %}An official rule says this, but a court order currently stops all or part of it. The scope is below.
-  {% elif claim.verdict == "announced" %}This has been officially announced, but the rule text that would put it in place hasn't been published.{% endif %}
+  {% elif claim.reason == "unverifiable" %}<strong>Treat this as a rumor.</strong> We found no official rule, proposal or announcement that says this. It may be made up, or announced on an agency website we can't check. Don't act on it until an official source appears.
+  {% elif claim.verdict == "confirmed" %}<strong>This is the rule now.</strong> Official text says this, and it's in effect.
+  {% elif claim.verdict == "final_not_effective" %}<strong>This is coming, but isn't the rule yet.</strong> A final rule says this, and it hasn't taken effect.
+  {% elif claim.verdict == "proposed" %}<strong>This has been proposed, not passed.</strong> It isn't law, and it may change or never happen.
+  {% elif claim.verdict == "blocked" %}<strong>This isn't in effect.</strong> An official rule says this, but a court order currently stops all or part of it. The scope is below.
+  {% elif claim.verdict == "announced" %}<strong>This has been announced, not put in place.</strong> The rule text that would make it law hasn't been published.{% endif %}
   </p>
   {% if claim.evidence %}
   <ul>
@@ -36,6 +36,14 @@
   </ul>
   {% endif %}
   {% if claim.reason != "not_a_rule" %}
+  <h3>The rule today</h3>
+  {% if claim.rule_today and claim.verdict != "blocked" %}
+  <p>"{{ claim.rule_today.quote }}"<br><small><a href="{{ claim.rule_today.url }}" rel="noopener noreferrer">{{ claim.rule_today.citation }}</a>, {{ claim.rule_today.title.rstrip('.') }}. Law in effect.{% if claim.rule_today.as_of %} Source as of {{ claim.rule_today.as_of }}.{% endif %}</small></p>
+  {% elif claim.verdict == "blocked" %}
+  <p>A court has stopped the rule above, so the rule that applied before it still applies. We don't have that earlier text to quote yet. Ask your DSO or an immigration attorney what applies to you.</p>
+  {% else %}
+  <p>We couldn't find the law that covers this in the official sources we have. Ask your DSO or an immigration attorney what applies to you, rather than relying on the claim.</p>
+  {% endif %}
   <p class="current"><small>
   {% if claim.names_your_status %}This names your status ({{ claim.names_your_status | join(", ") }}).
   {% elif result.your_statuses %}This doesn't name your status ({{ result.your_statuses | join(", ") }}), but it may still apply to you.
@@ -61,5 +69,5 @@
   <button type="submit">Check</button>
 </form>
 <p>Each claim is checked against official US government sources. What you paste isn't saved.</p>
-<p><a href="/account">Back to your account</a></p>
+<p><a href="/account">← Home</a></p>
 {% endblock %}

@@ -25,7 +25,7 @@ FEDERAL_REGISTER = "federal_register"
 # tracker isn't replaced, so a bad response can't wipe it.
 MIN_DOCUMENT_SHARE = 0.5
 STALE_AFTER = timedelta(hours=36)
-ALARM_SUBJECT = "Visa Assistant: an update watcher needs attention"
+ALARM_SUBJECT = "Immigra.ai: an update watcher needs attention"
 # Notices that change nothing for anyone, so they never become alerts.
 _IGNORED_KINDS = (rule_tracker.CORRECTION, rule_tracker.OTHER)
 

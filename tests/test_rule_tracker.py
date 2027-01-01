@@ -302,3 +302,4 @@ def test_court_search_uses_the_specific_start_of_a_rules_title():
     title = "Establishing a Fixed Time Period of Admission and an Extension of Stay Procedure for Nonimmigrant Academic Students"
     assert title_phrase(title) == "Establishing a Fixed Time Period of Admission and"
     assert title_phrase('Security Bars and "Processing"; Delay of Effective Date') == "Security Bars and Processing"
+    assert title_phrase("Visas: Visa Bond Pilot Program") == "Visa Bond Pilot Program"

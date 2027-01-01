@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visa Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111827;--mute:#5b6472;--line:#dfe3ea;--a:#1f5eff}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f8fa;color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 24px;font-weight:600}
+header a{color:var(--ink);text-decoration:none}
+main,footer{max-width:880px;margin:auto;padding:32px 20px}
+section{display:none}section:target{display:block}main:not(:has(:target)) #home{display:block}
+h1{font-size:32px;line-height:1.2;margin:8px 0 24px}
+a{color:var(--a)}a:focus-visible{outline:3px solid var(--a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 22px;min-height:160px;text-decoration:none;color:var(--ink)}
+a.box:hover{border-color:var(--a)}
+.box i{font-style:normal;font-size:30px;display:block;margin-bottom:12px}
+.box b{display:block;font-size:19px}.box span{color:var(--mute);font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:14px}
+label{display:block;margin-top:14px;font-weight:600}
+input,textarea{width:100%;font:inherit;padding:12px;border:1px solid #929aa8;border-radius:8px;margin-top:4px}
+input[type=checkbox]{width:auto;margin-right:8px}
+button{font:inherit;font-weight:600;background:var(--a);color:#fff;border:0;border-radius:8px;padding:12px 22px;margin-top:18px;cursor:pointer}
+.red{color:#b42318}
+footer{font-size:14px;color:var(--mute)}
+
+body{background:#f3f4fd}
+header{background:#1e1b4b;border:0;font-size:20px}header a{color:#fff}
+#home h1{background:linear-gradient(120deg,#3730a3,#6d28d9 60%,#be185d);color:#fff;border-radius:24px;padding:48px 30px;font-size:38px}
+#home h1::after{content:"Your dates, questions and documents in one place.";display:block;font-size:17px;font-weight:400;margin-top:10px}
+.grid .box{--c:#4338ca;--s:#e8e7fd;position:relative;border:0;border-radius:20px;box-shadow:0 6px 18px #1e1b4b14;border-bottom:5px solid var(--c);transition:transform .2s,box-shadow .2s}
+.grid .box:hover{transform:translateY(-4px);box-shadow:0 14px 28px #1e1b4b26}
+.box i{width:60px;height:60px;border-radius:16px;background:var(--s);display:grid;place-items:center}
+.grid .box:nth-child(2){--c:#b45309;--s:#fef0d0}.grid .box:nth-child(3){--c:#be123c;--s:#ffe4ea}
+.grid .box:nth-child(4){--c:#0369a1;--s:#dff1fd}.grid .box:nth-child(5){--c:#047857;--s:#dcf7ea}
+.grid .box:nth-child(6){--c:#7e22ce;--s:#f1e4fd}.grid .box:nth-child(7){--c:#0f766e;--s:#d9f5f2}
+.grid .box:nth-child(8){--c:#475569;--s:#e8edf3}
+.card{border:0;border-radius:18px;box-shadow:0 4px 16px #1e1b4b12}
+section>a{display:inline-block;background:#fff;border-radius:20px;padding:6px 16px;text-decoration:none;font-weight:600}
+button{background:linear-gradient(120deg,#3730a3,#6d28d9);border-radius:12px}
+@media(prefers-reduced-motion:reduce){.grid .box{transition:none}}
+
+body{--a:#0f766e;--h:#115e59;--h2:#0e9488;background:#f1f7f6}
+body:has(#coral:checked){--a:#c2410c;--h:#9a3412;--h2:#c2410c;background:#fdf5f1}
+body:has(#navy:checked){--a:#1d4ed8;--h:#0f2a5c;--h2:#1d4ed8;background:#f2f5fb}
+header{display:flex;justify-content:space-between;align-items:center;background:var(--h)}
+header .me{display:flex;gap:8px;align-items:center;font-size:16px;border:2px solid #fff;border-radius:30px;padding:6px 16px}
+#home h1,button{background:linear-gradient(120deg,var(--h),var(--h2))}
+.grid.r1,.grid.r2{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+.grid.r2{grid-template-columns:repeat(3,1fr)}
+.grid .box{--c:var(--a)!important;--s:color-mix(in srgb,var(--a) 14%,#fff)!important}
+@media(max-width:700px){.grid.r1,.grid.r2{grid-template-columns:repeat(2,1fr)}.grid .box{padding:18px 14px}}
+.themes{text-align:center;padding:10px;font-size:14px}.themes label{display:inline-block;margin:0 8px}
+
+main{max-width:1140px}
+body:has(#purple:checked){--a:#6d28d9;--h:#3b1a78;--h2:#7c3aed;background:#f6f3fd}
+body:has(#rose:checked){--a:#be185d;--h:#831843;--h2:#be185d;background:#fdf3f7}
+body:has(#forest:checked){--a:#3f6212;--h:#1f3a12;--h2:#4d7c0f;background:#f5f7ef}
+.grid .box{display:grid;grid-template-columns:52px 1fr;column-gap:14px;align-content:center;align-items:center;min-height:100px;padding:18px 16px;border-bottom:0;border-left:6px solid var(--c)}
+.grid .box i{grid-row:span 2;width:52px;height:52px;margin:0;font-size:26px}
+.grid .box b{line-height:1.25;font-size:17px}.grid .box span{line-height:1.35;font-size:14px}
+@media(max-width:1000px){.grid.r1,.grid.r2{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid.r1,.grid.r2{grid-template-columns:1fr}}
+
+.grid.r1{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid.r2{display:flex;justify-content:center;gap:16px}
+.grid.r2 .box{width:calc((100% - 48px)/4)}
+@media(max-width:1000px){
+.grid .box{display:block;text-align:center;padding:16px 8px;border-left:0;border-top:5px solid var(--c)}
+.grid .box i{margin:0 auto 8px}.grid .box b{font-size:15px}.grid .box span{display:block;font-size:13px}}
+@media(max-width:560px){.grid.r1{grid-template-columns:repeat(2,1fr)}.grid.r2{flex-wrap:wrap}.grid.r2 .box{width:calc((100% - 16px)/2)}}
+
+body{--a:#6d28d9;--h:#3b1a78;--h2:#7c3aed;background:radial-gradient(circle at 10% 20%,#e9ddfd,transparent 40%),radial-gradient(circle at 90% 80%,#f0e4ff,transparent 40%),#f6f3fd;min-height:100vh}
+#home h1{position:relative;overflow:hidden;padding:56px 34px}
+#home h1::before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;right:-60px;top:-90px;border:40px solid #ffffff1f;box-shadow:0 0 0 30px #ffffff12}
+.grid .box{background:linear-gradient(160deg,#fff 55%,#f1eafd);border:1px solid #ddd0f7;box-shadow:0 8px 22px #3b1a781a}
+.grid .box i{background:linear-gradient(135deg,#8b5cf6,#5b21b6);box-shadow:0 6px 14px #6d28d955}
+.grid .box b{color:#3b1a78}
+.grid a.box:hover,.grid a.box:focus-visible{background:linear-gradient(135deg,#6d28d9,#3b1a78);color:#fff}
+.grid a.box:hover b,.grid a.box:hover span,.grid a.box:focus-visible b,.grid a.box:focus-visible span{color:#fff}
+.grid a.box:hover i,.grid a.box:focus-visible i{background:#fff}
+.card{border-top:4px solid #7c3aed}
+section h1{color:#3b1a78}
+input:focus,textarea:focus{outline:3px solid #c4b5fd;border-color:#6d28d9}
+#home h1{color:#fff}
+footer{text-align:center}
+</style>
+</head>
+<body>
+<header><a href="#home">Visa Assistant</a><a class="me" href="#profile"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a></header>
+<main>
+<section id="home">
+<h1>What would you like to do?</h1>
+<div class="grid r1">
+<a class="box" href="#upload"><i>📄</i><b>Upload a document</b><span>The file is never saved</span></a>
+<a class="box" href="#travel"><i>✈️</i><b>Plan a trip</b><span>Check before you book</span></a>
+<a class="box" href="#dates"><i>📅</i><b>Deadlines</b><span>Dates from your documents</span></a>
+<a class="box" href="#account"><i>⚙️</i><b>Account</b><span>Log out or delete</span></a>
+</div>
+<div class="grid r2">
+<a class="box" href="#ask"><i>💬</i><b>Ask a question</b><span>Answers cite official law</span></a>
+<a class="box" href="#rumor"><i>🔎</i><b>Check a rumor</b><span>See what the rule says</span></a>
+<a class="box" href="#news"><i>📢</i><b>Official updates</b><span>Approved rule changes</span></a>
+</div>
+</section>
+<section id="ask"><a href="#home">← Home</a><h1>Ask a question</h1>
+<form class="card" onsubmit="return false"><textarea rows="4" aria-label="Your question"></textarea><button>Get answer</button></form>
+<div class="card"><b>Answer, sources and pending rules appear here</b></div></section>
+<section id="rumor"><a href="#home">← Home</a><h1>Check a rumor</h1>
+<form class="card" onsubmit="return false"><textarea rows="4" aria-label="Headline or message"></textarea><button>Check it</button></form>
+<div class="card"><b>Verdict, evidence and the rule today appear here</b></div></section>
+<section id="dates"><a href="#home">← Home</a><h1>Your deadlines</h1>
+<div class="card red">Your I-94 class differs from your visa (sample)</div>
+<div class="card"><b>EAD card ends: February 14, 2027</b><br>44 days left (sample)</div>
+<div class="card"><label><input type="checkbox">Email reminders</label><a href="#details">Add details for your deadlines</a></div></section>
+<section id="details"><a href="#dates">← Deadlines</a><h1>Deadline details</h1>
+<form class="card" onsubmit="return false"><label>Job start<input type="date"></label><label>Job end<input type="date"></label><label>Last work day<input type="date"></label><button>Save</button></form>
+<div class="card">Cap-gap petition details</div></section>
+<section id="travel"><a href="#home">← Home</a><h1>Plan a trip</h1>
+<form class="card" onsubmit="return false"><label>Leave date<input type="date"></label><label>Return date<input type="date"></label><label>Destination country<input></label><label>Return port (optional)<input></label>
+<label><input type="checkbox">Pending I-485</label><label><input type="checkbox">Approved advance parole</label><label><input type="checkbox">Removal, overstay or time out of status</label>
+<button>Check this trip</button> <button>Check and save this trip</button></form>
+<div class="card"><b>Results and saved trips appear here</b></div></section>
+<section id="news"><a href="#home">← Home</a><h1>Official updates</h1>
+<div class="card"><a href="#news">Changes naming your status</a> · <a href="#news">Every change</a> · <a href="#news">Update settings</a></div>
+<div class="card"><b>Sample rule change</b><br>What changes, what to do, what not to do</div></section>
+<section id="profile"><a href="#home">← Home</a><h1>Your profile</h1>
+<div class="card"><b>EAD card</b><br>Expires February 14, 2027 (sample)<br><a href="#profile">Edit</a> · <a class="red" href="#profile">Remove</a></div></section>
+<section id="upload"><a href="#home">← Home</a><h1>Upload a document</h1>
+<form class="card" onsubmit="return false"><input type="file" aria-label="Choose a PDF or photo" accept=".pdf,image/*"><button>Upload</button></form></section>
+<section id="account"><a href="#home">← Home</a><h1>Account</h1>
+<div class="card"><a href="#account">Log out</a></div><div class="card"><a class="red" href="#account">Delete my account and data</a></div></section>
+</main>
+<footer>General information, not legal advice. For risky situations, talk to a DSO or immigration attorney.</footer>
+</body>
+</html>
